@@ -67,11 +67,11 @@ namespace NavPro.Frontend.Dialogs
             actions.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 140));
             actions.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 100));
             feedback = new Label { Dock = DockStyle.Fill, ForeColor = Color.FromArgb(0, 110, 104), TextAlign = ContentAlignment.MiddleLeft };
-            var copy = new Button { Text = "Copy email", Dock = DockStyle.Fill, UseVisualStyleBackColor = true };
+            var copy = new NavPro.Frontend.Ui.ActionButton { Text = "Copy email", Dock = DockStyle.Fill, UseVisualStyleBackColor = true };
             copy.Click += (_, __) => CopyEmail();
-            var copyDiagnostics = new Button { Text = "Copy diagnostics", Dock = DockStyle.Fill, UseVisualStyleBackColor = true };
+            var copyDiagnostics = new NavPro.Frontend.Ui.ActionButton { Text = "Copy diagnostics", Dock = DockStyle.Fill, UseVisualStyleBackColor = true };
             copyDiagnostics.Click += (_, __) => { try { Clipboard.SetText(diagnosticText.Text); feedback.Text = "Diagnostics copied"; } catch (Exception) { feedback.Text = "Copy from Diagnostics tab."; tabs.SelectedTab = diagnostics; } };
-            var close = new Button { Text = "Close", DialogResult = DialogResult.OK, Dock = DockStyle.Fill, UseVisualStyleBackColor = true };
+            var close = new NavPro.Frontend.Ui.ActionButton { Text = "Close", DialogResult = DialogResult.OK, Dock = DockStyle.Fill, UseVisualStyleBackColor = true };
             close.Click += (_, __) => Close();
             actions.Controls.Add(feedback, 0, 0);
             actions.Controls.Add(copy, 1, 0);

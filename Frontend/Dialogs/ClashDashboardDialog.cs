@@ -13,8 +13,8 @@ namespace NavPro.Frontend.Dialogs
     {
         private readonly Document document;
         private readonly ClashDashboardExportService service;
-        private readonly Button export = new Button { Text = "Export Clash Dashboard", AutoSize = true };
-        private readonly Button close = new Button { Text = "Close", AutoSize = true };
+        private readonly Button export = new NavPro.Frontend.Ui.ActionButton { Text = "Export Clash Dashboard", AutoSize = true };
+        private readonly Button close = new NavPro.Frontend.Ui.ActionButton { Text = "Close", AutoSize = true };
         private readonly Label status = new Label { AutoSize = false, Dock = DockStyle.Fill, AutoEllipsis = true, ForeColor = Color.FromArgb(35, 75, 96) };
         private readonly ProgressBar progress = new ProgressBar { Dock = DockStyle.Fill, Height = 9, Style = ProgressBarStyle.Marquee, MarqueeAnimationSpeed = 25 };
         private bool exporting;

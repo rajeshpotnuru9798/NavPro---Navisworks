@@ -29,13 +29,15 @@ namespace NavPro.Classes
         public const string ContactInfoName = "ContactInfo";
         public const string ContactInfoDisplayName = "Contact Info";
         public const string SmartClashGrouperName = "SmartClashGrouper";
+        public const string ZoneCreatorName = "ZoneCreator";
+        public const string CoordinatesSpotterName = "CoordinatesSpotter";
         public const string SmartReviewMenuName = "SmartReviewMenu";
         public const string SmartReviewMenuDisplayName = "Smart Review";
         public const string SmartClashGrouperDisplayName = "Smart Clash Grouper";
         public const string ChainageClashLocatorName = "ChainageClashLocator";
         public const string ChainageClashLocatorDisplayName = "Chainage-Based Clash Locator";
         public const string AiClashDescriptionName = "AiClashDescription";
-        public const string AiClashDescriptionDisplayName = "AI Clash Description Assistant";
+        public const string AiClashDescriptionDisplayName = "Clash Description Assistant";
         public const string UtilitySeparationCheckerName = "UtilitySeparationChecker";
         public const string UtilitySeparationCheckerDisplayName = "Utility Separation Checker";
         public const string MaintenanceClearanceReviewName = "MaintenanceClearanceReview";

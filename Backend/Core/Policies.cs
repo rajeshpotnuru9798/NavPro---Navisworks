@@ -109,6 +109,8 @@ namespace NavPro.Backend.Core
 
     public static class ClashPairPolicy
     {
+        public static bool IncludePair(string a, string b, bool includeSelf) =>
+            includeSelf || !string.Equals(a, b, StringComparison.Ordinal);
         public static string PairKey(string a, string b) =>
             string.CompareOrdinal(a, b) <= 0 ? a + "\n" + b : b + "\n" + a;
 

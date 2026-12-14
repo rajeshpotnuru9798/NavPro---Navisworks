@@ -26,12 +26,12 @@ namespace NavPro.Frontend.Dialogs
         private readonly CheckBox pin = new CheckBox { Text = "Pin window", AutoSize = true, ForeColor = Color.White, BackColor = Color.FromArgb(20, 39, 58), FlatStyle = FlatStyle.Flat };
         private readonly Label summary = new Label { Dock = DockStyle.Fill, AutoSize = true, ForeColor = Color.FromArgb(48, 67, 85) };
         private readonly Label status = new Label { Dock = DockStyle.Fill, AutoSize = true, ForeColor = Color.FromArgb(0, 105, 125) };
-        private readonly Button refresh = new Button { Text = "Refresh tests", AutoSize = true };
-        private readonly Button selectAll = new Button { Text = "Select all", AutoSize = true };
-        private readonly Button selectNone = new Button { Text = "Select none", AutoSize = true };
-        private readonly Button preview = new Button { Text = "Preview Status", AutoSize = true };
-        private readonly Button update = new Button { Text = "Clash Status", AutoSize = true, Enabled = false, BackColor = Color.FromArgb(0, 112, 135), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-        private readonly Button close = new Button { Text = "Close", AutoSize = true };
+        private readonly Button refresh = new NavPro.Frontend.Ui.ActionButton { Text = "Refresh tests", AutoSize = true };
+        private readonly Button selectAll = new NavPro.Frontend.Ui.ActionButton { Text = "Select all", AutoSize = true };
+        private readonly Button selectNone = new NavPro.Frontend.Ui.ActionButton { Text = "Select none", AutoSize = true };
+        private readonly Button preview = new NavPro.Frontend.Ui.ActionButton { Text = "Preview Status", AutoSize = true };
+        private readonly Button update = new NavPro.Frontend.Ui.ActionButton { Text = "Clash Status", AutoSize = true, Enabled = false, BackColor = Color.FromArgb(0, 112, 135), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+        private readonly Button close = new NavPro.Frontend.Ui.ActionButton { Text = "Close", AutoSize = true };
         private bool hasPreview;
         private bool loadingTests;
         private bool previewQueued;
@@ -45,6 +45,7 @@ namespace NavPro.Frontend.Dialogs
             BackColor = Color.FromArgb(241, 244, 248); MinimizeBox = false;
             foreach (ClashResultStatus clashStatus in Enum.GetValues(typeof(ClashResultStatus))) targetStatus.Items.Add(clashStatus);
             targetStatus.SelectedItem = ClashResultStatus.Approved;
+            targetStatus.Dock=updatedBy.Dock=DockStyle.Fill;
             BuildLayout();
             refresh.Click += (s, e) => RefreshTests();
             selectAll.Click += (s, e) => SetAll(true);
@@ -75,6 +76,7 @@ namespace NavPro.Frontend.Dialogs
         private void BuildLayout()
         {
             var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5, Padding = new Padding(12) };
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 112));
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 84));
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -113,6 +115,8 @@ namespace NavPro.Frontend.Dialogs
             previewPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 34)); previewPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             var previewHeader = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = false };
             previewHeader.Controls.Add(preview);
+            var exportExcel=new NavPro.Frontend.Ui.ActionButton{Text="Export Excel",AutoSize=true};exportExcel.Click+=(s,e)=>ExportExcel();previewHeader.Controls.Add(exportExcel);
+            var importExcel=new NavPro.Frontend.Ui.ActionButton{Text="Import Excel",AutoSize=true};importExcel.Click+=(s,e)=>ImportExcel();previewHeader.Controls.Add(importExcel);
             previewPanel.Controls.Add(previewHeader, 0, 0); previewPanel.Controls.Add(summary, 0, 1);
             root.Controls.Add(previewPanel, 0, 3);
 
@@ -225,6 +229,23 @@ namespace NavPro.Frontend.Dialogs
             }
             catch (Exception ex) { status.Text = "Status update stopped: " + ex.Message; hasPreview = false; }
             finally { refresh.Enabled = true; preview.Enabled = true; }
+        }
+        private void ExportExcel()
+        {
+            try
+            {
+                using(var save=new SaveFileDialog{Filter="Excel workbook (*.xlsx)|*.xlsx",FileName="NavPro-Clash-Statuses.xlsx"})if(save.ShowDialog(this)==DialogResult.OK)
+                {new ClashStatusImportService(document).ExportWorkbook(save.FileName,SelectedIds());status.Text="Exported current statuses from checked tests. Edit New status cells and import for a per-clash review.";}
+            }
+            catch(Exception ex){status.Text="Excel export: "+ex.Message;}
+        }
+        private void ImportExcel()
+        {
+            using(var open=new OpenFileDialog{Filter="Excel workbook (*.xlsx)|*.xlsx"})if(open.ShowDialog(this)==DialogResult.OK)
+            {
+                var dialog=new ClashStatusImportDialog(document,updatedBy.Text);dialog.Show(this);dialog.StageWorkbook(open.FileName);
+                status.Text="Excel rows opened in Import Clash Status for per-clash preview and confirmation.";
+            }
         }
     }
 }

@@ -29,6 +29,7 @@ namespace NavPro.Backend.Models
         public List<ClashDashboardModelFile> Files { get; set; } = new List<ClashDashboardModelFile>();
         public List<ClashDashboardTest> Tests { get; set; } = new List<ClashDashboardTest>();
         public List<ClashDashboardResult> Results { get; set; } = new List<ClashDashboardResult>();
+        public List<string> ZoneNames { get; set; } = new List<string>();
     }
 
     public sealed class ClashDashboardModelFile
@@ -85,5 +86,6 @@ namespace NavPro.Backend.Models
         public string ApprovedAt { get; set; }
         public string ImageData { get; set; }
         public string ImageNote { get; set; }
+        public List<string> ZoneNames { get; set; } = new List<string>();
     }
 }

@@ -2,12 +2,12 @@ Current enhancement details and limits: [Review workflow enhancements 1.0.35](Re
 
 # NavPro 1.0.35 — Smart Review and grouping
 
-Open **NavPro > Smart Review > Smart Review ▼** to choose any of the six tools. The panel uses one large dropdown button with compact, labeled menu entries. See the [Vertical Clearance Checker guide](Vertical-Clearance-Checker.md) for the new vertical-only surface-to-pipe cover review.
+Open **NavPro > Smart Review > Smart Review ▼** to choose the available tools. Utility Separation Checker and Access and Maintenance Clearance Review are retained in the [archive](Archived-Tools.md) and no longer appear on the ribbon. The panel uses one large dropdown button with compact, labeled menu entries. See the [Vertical Clearance Checker guide](Vertical-Clearance-Checker.md) for the new vertical-only surface-to-pipe cover review.
 
 ## Ribbon placement
 
 - **Clash Review:** Smart Clash Grouper, following the existing tools.
-- **Smart Review:** Chainage-Based Clash Locator; AI Clash Description Assistant; Utility Separation Checker; Access and Maintenance Clearance Review; Coordination Change Log; Vertical Clearance Checker.
+- **Smart Review:** Chainage-Based Clash Locator; Clash Description Assistant; Coordination Change Log; Vertical Clearance Checker; Coordinates Spotter.
 
 The original plug-in identity and existing command IDs remain unchanged. Each supported release uses its matching API binary. Windows are modeless with an optional Pin window toggle; Close disposes their document subscriptions. Checked tests remain selected when hidden by the test-name filter. All/None applies to the whole test list.
 
@@ -32,7 +32,7 @@ Select an alignment, verify the common XY origin/axes/coordinate system, set the
 
 Chainage is measured in horizontal plan geometry from the supplied starting station. Offset is positive to the right and negative to the left, facing increasing chainage. Clash-centre Z is reported separately; it is not a vertical alignment offset or an equipment underside elevation. Locations beyond search distance or with multiple equally near stations are flagged; ambiguous/out-of-range stations are withheld. Endpoint projections are explicitly labelled. CSV exports reflect the current displayed snapshot; Show clash navigates to the native result.
 
-## AI Clash Description Assistant
+## Clash Description Assistant
 
 Select tests → **Load clashes** → check rows → **Generate checked drafts** → inspect/edit proposed text → **Apply checked descriptions**. Generation batches allow 1–200 clashes. Application changes only the native Description field for checked rows. It does not change names, statuses, assignments, geometry or saved files. Existing descriptions appear beside drafts, and unselected clashes remain unchanged.
 
@@ -61,7 +61,7 @@ The tool does not infer servicing direction or envelope dimensions from equipmen
 
 ## Coordination Change Log
 
-Refresh to see explicitly recorded NavPro actions for the current document instance, including UTC time, Windows user, tool, scope and recorded before/after values. Filter the visible rows or **Export visible log CSV**. Entries are held in memory for this application session; export before closing Navisworks. No file is written automatically.
+The tool has two views: **Action history** for explicitly recorded NavPro operations and **Clash changes** for named snapshots compared by result GUID. Capture a snapshot after a clash run, then capture another later; select the two revisions to review added, removed and changed results. The action history can be filtered and exported as CSV. Saved-document history is stored locally by normalized document path; unsaved documents use session memory. This is a local review aid, not a complete native audit or Undo history.
 
 Recorded actions include successful grouping, description application, spatial test creation/runs, Clash Matrix creation, Tolerance Updater changes, Renamer, Status Updater, status import and applied Colorizer overrides. Colorizer records its target/new RGB and states that prior appearance was not captured. This is not a complete/reconstructable audit of every model action: earlier sessions, manual native edits, model refresh changes and failed/partially completed operations are not a complete transaction history. It does not provide undo or rollback.
 

@@ -6,8 +6,9 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>NavPro</AssemblyName>
     <RootNamespace>NavPro</RootNamespace>
-    <Version>1.0.41</Version>
+    <Version>1.0.48</Version>
     <NavisworksInstallDir Condition="'$(NavisworksInstallDir)' == '' and '$(Configuration)' == 'Release2026'">$(MSBuildProjectDirectory)\Manage 2026 DLLs</NavisworksInstallDir>
+    <NavisworksInstallDir Condition="'$(NavisworksInstallDir)' == '' and '$(Configuration)' == 'Release2025' and Exists('C:\Program Files\Autodesk\Navisworks Manage 2025\Autodesk.Navisworks.Api.dll')">C:\Program Files\Autodesk\Navisworks Manage 2025</NavisworksInstallDir>
     <NavisworksInstallDir Condition="'$(NavisworksInstallDir)' == '' and '$(Configuration)' == 'Release2025'">$(MSBuildProjectDirectory)\Manage 2025 DLLs</NavisworksInstallDir>
     <NavisworksInstallDir Condition="'$(NavisworksInstallDir)' == ''">C:\Program Files\Autodesk\Navisworks Manage 2024</NavisworksInstallDir>
     <NavisworksApiAssemblyVersion Condition="'$(NavisworksApiAssemblyVersion)' == '' and '$(Configuration)' == 'Release2026'">23.0.0.0</NavisworksApiAssemblyVersion>

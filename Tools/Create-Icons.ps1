@@ -10,7 +10,7 @@ if ($PSVersionTable.PSEdition -ne 'Desktop' -or [Threading.Thread]::CurrentThrea
 Add-Type -AssemblyName PresentationCore,WindowsBase
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
 $masters = Join-Path $PSScriptRoot '../Assets/IconSources'
-$keys = @('ContactInfo','SearchSetCreater','ClashMatrix','ClashRenamer','ClashTolerance','ClashApprover','ClashStatusImport','ClashRefreshModels','ClashColorizer','SmartClashGrouper','ChainageClashLocator','AiClashDescription','UtilitySeparationChecker','MaintenanceClearanceReview','CoordinationChangeLog','VerticalClearanceChecker','ClashDashboard','SmartReviewMenu')
+$keys = @('ContactInfo','SearchSetCreater','ClashMatrix','Prechecks','NavRoute','ClashRenamer','ClashTolerance','ClashApprover','ClashStatusImport','ClashRefreshModels','ClashColorizer','SmartClashGrouper','ZoneCreator','CoordinatesSpotter','ChainageClashLocator','AiClashDescription','UtilitySeparationChecker','MaintenanceClearanceReview','CoordinationChangeLog','VerticalClearanceChecker','ClashDashboard','SmartReviewMenu')
 function Get-IconBrush([string]$value) {
     if ($value -eq 'none') { return $null }
     return [Windows.Media.BrushConverter]::new().ConvertFromString($value)
@@ -44,4 +44,4 @@ foreach ($key in $keys) {
         try { $encoder.Save($stream) } finally { $stream.Dispose() }
     }
 }
-Write-Output 'Rendered 18 approved icons at 16px and 32px from versioned vector masters.'
+Write-Output 'Rendered ribbon icons at 16px and 32px from versioned vector masters.'

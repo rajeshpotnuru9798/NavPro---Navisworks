@@ -45,8 +45,7 @@ namespace NavPro.Frontend.Dialogs
         private readonly CheckBox bTriangles = new CheckBox { Text = "B surfaces", AutoSize = true, Checked = true };
         private readonly CheckBox bLines = new CheckBox { Text = "B lines", AutoSize = true };
         private readonly CheckBox bPoints = new CheckBox { Text = "B points", AutoSize = true };
-        private readonly RadioButton selfIntersect = new RadioButton { Text = "Self-Intersect", AutoSize = true };
-        private readonly RadioButton excludeSelfSelf = new RadioButton { Text = "Exclude Self-Self", AutoSize = true, Checked = true };
+        private readonly CheckBox selfIntersect = new CheckBox { Text = "Self-Intersect", AutoSize = true };
         private readonly CheckBox compositeObjectClashing = new CheckBox { Text = "Composite Object Clashing", AutoSize = true };
         private readonly TextBox namePrefix = new TextBox { Width = 150 };
         private readonly TextBox nameSeparator = new TextBox { Width = 70, Text = " vs " };
@@ -61,17 +60,20 @@ namespace NavPro.Frontend.Dialogs
             AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None, ScrollBars = ScrollBars.Both,
             RowHeadersVisible = false, BackgroundColor = Color.White, BorderStyle = BorderStyle.None
         };
-        private readonly Button refresh = new Button { Text = "Refresh models & sets", AutoSize = true };
-        private readonly Button preview = new Button { Text = "Preview matrix", AutoSize = true };
-        private readonly Button create = new Button { Text = "Create previewed tests", AutoSize = true, Enabled = false };
-        private readonly Button runClashes = new Button { Text = "Run Clashes", AutoSize = true, Enabled = false };
-        private readonly Button close = new Button { Text = "Close", AutoSize = true };
+        private readonly Button refresh = new NavPro.Frontend.Ui.ActionButton { Text = "Refresh models & sets", AutoSize = true };
+        private readonly Button preview = new NavPro.Frontend.Ui.ActionButton { Text = "Preview matrix", AutoSize = true };
+        private readonly Button exportExcel = new NavPro.Frontend.Ui.ActionButton { Text = "Export Excel", AutoSize = true, Enabled = false };
+        private readonly Button importExcel = new NavPro.Frontend.Ui.ActionButton { Text = "Import Excel", AutoSize = true, Enabled = false };
+        private readonly Button create = new NavPro.Frontend.Ui.ActionButton { Text = "Create previewed tests", AutoSize = true, Enabled = false };
+        private readonly Button runClashes = new NavPro.Frontend.Ui.ActionButton { Text = "Run Clashes", AutoSize = true, Enabled = false };
+        private readonly Button close = new NavPro.Frontend.Ui.ActionButton { Text = "Close", AutoSize = true };
         private ClashMatrixSnapshot snapshot;
         private List<ClashMatrixPair> plan = new List<ClashMatrixPair>();
         private readonly List<string> pendingRunNames = new List<string>();
         private bool busy;
         private bool createdForCurrentPlan;
         private bool changingToleranceUnits;
+        private bool renderingPreview;
         private Units previousToleranceUnits;
 
         public ClashMatrixDialog(Document document)
@@ -79,15 +81,16 @@ namespace NavPro.Frontend.Dialogs
             this.document = document ?? throw new ArgumentNullException(nameof(document));
             service = new ClashMatrixService(document);
             Text = "NavPro | Clash Matrix"; Font = new Font("Segoe UI", 9.5F); AutoScaleMode = AutoScaleMode.Dpi;
-            Size = new Size(1320, 880); MinimumSize = new Size(1020, 720); StartPosition = FormStartPosition.CenterParent;
+            Size = new Size(1320, 880); MinimumSize = new Size(1020, 820); StartPosition = FormStartPosition.CenterParent;
             BackColor = Color.FromArgb(241, 244, 248); MinimizeBox = false; MaximizeBox = true;
             BuildLayout();
             previousToleranceUnits = document.Units;
             refresh.Click += async (s, e) => await RefreshData();
             preview.Click += async (s, e) => await PreviewMatrix();
+            exportExcel.Click += (s,e)=>ExportExcel(); importExcel.Click += (s,e)=>ImportExcel();
             create.Click += (s, e) => CreateTests();
             runClashes.Click += (s, e) => RunClashes();
-            grid.CellEndEdit += (s, e) => ApplyEditedName(e.RowIndex);
+            grid.CellEndEdit += (s, e) => { if (!renderingPreview && e.ColumnIndex == grid.Columns["Test"].Index) ApplyEditedName(e.RowIndex); };
             close.Click += (s, e) => Close();
             pin.CheckedChanged += (s, e) => TopMost = pin.Checked;
             sideA.ItemCheck += InvalidatePreview;
@@ -99,7 +102,7 @@ namespace NavPro.Frontend.Dialogs
             toleranceUnits.SelectedIndexChanged += (s, e) => OnToleranceUnitsChanged();
             namePrefix.TextChanged += (s, e) => ApplyNameOptions();
             nameSeparator.TextChanged += (s, e) => ApplyNameOptions();
-            foreach (var option in new Control[] { aTriangles, aLines, aPoints, bTriangles, bLines, bPoints, selfIntersect, excludeSelfSelf, compositeObjectClashing }) option.Click += (s, e) => InvalidatePreview();
+            foreach (var option in new Control[] { aTriangles, aLines, aPoints, bTriangles, bLines, bPoints, selfIntersect, compositeObjectClashing }) option.Click += (s, e) => InvalidatePreview();
             grid.EnableHeadersVisualStyles = false;
             grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(20, 39, 58);
             grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
@@ -121,17 +124,18 @@ namespace NavPro.Frontend.Dialogs
         private void BuildLayout()
         {
             var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(16), ColumnCount = 1, RowCount = 8 };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
             Controls.Add(layout);
             layout.RowStyles.Add(new RowStyle(SizeType.AutoSize)); layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 30)); layout.RowStyles.Add(new RowStyle(SizeType.Percent, 40));
             layout.RowStyles.Add(new RowStyle(SizeType.AutoSize)); layout.RowStyles.Add(new RowStyle(SizeType.Percent, 30));
             layout.RowStyles.Add(new RowStyle(SizeType.AutoSize)); layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
-            var header = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 2, RowCount = 1, BackColor = Color.FromArgb(20, 39, 58), Padding = new Padding(16), Margin = new Padding(0, 0, 0, 10) };
+            var header = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 2, RowCount = 1, BackColor = Color.FromArgb(20, 39, 58), Padding = new Padding(10, 6, 10, 6), Margin = new Padding(0, 0, 0, 6) };
             header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 76)); header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 24));
             var title = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, BackColor = Color.FromArgb(20, 39, 58) };
-            title.Controls.Add(new Label { Text = "NavPro", Font = new Font("Segoe UI Semibold", 22F), ForeColor = Color.White, AutoSize = true }, 0, 0);
-            title.Controls.Add(new Label { Text = "Clash Matrix  ·  Matrix Designer", ForeColor = Color.FromArgb(198, 215, 229), AutoSize = true }, 0, 1);
+            title.Controls.Add(new Label { Text = "Clash Matrix", Font = new Font("Segoe UI Semibold", 18F), ForeColor = Color.White, AutoSize = true }, 0, 0);
+            title.Controls.Add(new Label { Text = "Matrix Designer  ·  Review proposed tests before creation", ForeColor = Color.FromArgb(198, 215, 229), AutoSize = true }, 0, 1);
             title.Controls.Add(pin, 0, 2);
             header.Controls.Add(title, 0, 0);
             var headerNote = new Label { Text = "DESIGN\nPreview first\nCreate tests only when ready", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleRight, ForeColor = Color.FromArgb(191, 221, 235), Font = new Font("Segoe UI Semibold", 10F), BackColor = Color.FromArgb(20, 39, 58) };
@@ -160,7 +164,7 @@ namespace NavPro.Frontend.Dialogs
             settings.Controls.Add(unitsLabel);
             settings.Controls.Add(new Label { Text = "Changing units converts the tolerance to preserve the same distance. The preview follows the selected units; test values are stored in the model document units. Verify project standards before creating tests.", AutoSize = true, ForeColor = Color.FromArgb(95, 108, 120), Padding = new Padding(12, 7, 0, 0) });
             settings.Controls.Add(new Label { Text = "SELECTION GEOMETRY", AutoSize = true, Font = new Font("Segoe UI Semibold", 9F), ForeColor = Color.FromArgb(20, 39, 58), Padding = new Padding(12, 7, 0, 0) });
-            foreach (var option in new Control[] { aTriangles, aLines, aPoints, bTriangles, bLines, bPoints, selfIntersect, excludeSelfSelf, compositeObjectClashing }) settings.Controls.Add(option);
+            foreach (var option in new Control[] { aTriangles, aLines, aPoints, bTriangles, bLines, bPoints, selfIntersect, compositeObjectClashing }) settings.Controls.Add(option);
             settings.Controls.Add(new Label { Text = "Prefix", AutoSize = true, ForeColor = Color.FromArgb(48, 67, 84), Padding = new Padding(12, 7, 4, 0) });
             settings.Controls.Add(namePrefix);
             settings.Controls.Add(new Label { Text = "Separator", AutoSize = true, ForeColor = Color.FromArgb(48, 67, 84), Padding = new Padding(8, 7, 4, 0) });
@@ -173,10 +177,10 @@ namespace NavPro.Frontend.Dialogs
             layout.Controls.Add(previewArea, 0, 5);
 
             var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = true, Padding = new Padding(0, 3, 0, 4) };
-            foreach (var button in new[] { refresh, preview, create, runClashes }) { button.FlatStyle = FlatStyle.Flat; button.Padding = new Padding(10, 7, 10, 7); }
+            foreach (var button in new[] { refresh, preview, exportExcel, importExcel, create, runClashes }) { button.FlatStyle = FlatStyle.Flat; button.Padding = new Padding(10, 7, 10, 7); }
             create.BackColor = Color.FromArgb(0, 111, 139); create.ForeColor = Color.White; create.Font = new Font("Segoe UI Semibold", 10F); create.Padding = new Padding(14, 9, 14, 9);
             runClashes.BackColor = Color.FromArgb(35, 30, 220); runClashes.ForeColor = Color.White; runClashes.Font = new Font("Segoe UI Semibold", 10F); runClashes.Padding = new Padding(14, 9, 14, 9);
-            actions.Controls.Add(refresh); actions.Controls.Add(preview); actions.Controls.Add(create); actions.Controls.Add(runClashes);
+            actions.Controls.Add(refresh); actions.Controls.Add(preview); actions.Controls.Add(exportExcel); actions.Controls.Add(importExcel); actions.Controls.Add(create); actions.Controls.Add(runClashes);
             layout.Controls.Add(actions, 0, 6);
             var footer = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2, AutoSize = true };
             footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -197,6 +201,7 @@ namespace NavPro.Frontend.Dialogs
         private static Control MakePanel(string title, Control content)
         {
             var panel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Padding = new Padding(8), BackColor = Color.White, Margin = new Padding(4) };
+            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
             panel.RowStyles.Add(new RowStyle(SizeType.AutoSize)); panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             panel.Controls.Add(new Label { Text = title, AutoSize = true, Font = new Font("Segoe UI Semibold", 8.5F), ForeColor = Color.FromArgb(20, 39, 58), Padding = new Padding(2, 0, 0, 6) }, 0, 0);
             panel.Controls.Add(content, 0, 1); return panel;
@@ -213,6 +218,7 @@ namespace NavPro.Frontend.Dialogs
         private static Control MakeSelectionPanel(string title, ComboBox group, CheckedListBox content)
         {
             var panel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, Padding = new Padding(8), BackColor = Color.White, Margin = new Padding(4) };
+            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
             panel.RowStyles.Add(new RowStyle(SizeType.AutoSize)); panel.RowStyles.Add(new RowStyle(SizeType.AutoSize)); panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             panel.Controls.Add(new Label { Text = title, AutoSize = true, Font = new Font("Segoe UI Semibold", 8.5F), ForeColor = Color.FromArgb(20, 39, 58), Padding = new Padding(2, 0, 0, 6) }, 0, 0);
             panel.Controls.Add(group, 0, 1); panel.Controls.Add(content, 0, 2); return panel;
@@ -300,12 +306,9 @@ namespace NavPro.Frontend.Dialogs
         {
             Units inputUnits = (Units)toleranceUnits.SelectedItem;
             double documentTolerance = (double)tolerance.Value * UnitConversion.ScaleFactor(inputUnits, document.Units);
-            for (int i = 0; i < plan.Count; i++)
-            {
-                plan[i].Tolerance = documentTolerance;
-                if (i < grid.Rows.Count)
-                    grid.Rows[i].Cells[4].Value = FormatTolerancePreview(tolerance.Value, inputUnits);
-            }
+            foreach (DataGridViewRow row in grid.Rows)
+                if (row.Tag is ClashMatrixPair pair)
+                    row.Cells["Tolerance"].Value = (pair.Tolerance * UnitConversion.ScaleFactor(document.Units,inputUnits)).ToString("G6")+" "+inputUnits;
 
             var selectedType = clashType.SelectedItem as ClashTypeChoice;
             int ready = plan.Count(p => p.Ready);
@@ -322,11 +325,6 @@ namespace NavPro.Frontend.Dialogs
             unitsLabel.Text = $"Tolerance / preview units: {inputUnits}  ·  Model document units: {document.Units}";
         }
 
-        private static string FormatTolerancePreview(decimal inputTolerance, Units inputUnits)
-        {
-            return $"{inputTolerance:G6} {inputUnits}";
-        }
-
         private async Task PreviewMatrix()
         {
             if (busy || snapshot == null) return;
@@ -337,7 +335,12 @@ namespace NavPro.Frontend.Dialogs
                 MessageBox.Show(this, "Choose at least one item or saved set in both Selection A and Selection B.", "Clash Matrix", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            busy = true; SetControls(); grid.Rows.Clear(); plan.Clear(); createdForCurrentPlan = false; progress.Style = ProgressBarStyle.Marquee;
+            grid.EndEdit();
+            var stagedNames = plan.Where(p=>p.Ready).GroupBy(ClashMatrixWorkbook.PairIdentity).Where(g=>g.Count()==1)
+                .ToDictionary(g=>g.Key,g=>g.Single().TestName,StringComparer.OrdinalIgnoreCase);
+            busy = true; SetControls(); renderingPreview=true;
+            try { grid.Rows.Clear(); plan.Clear(); } finally { renderingPreview=false; }
+            createdForCurrentPlan = false; progress.Style = ProgressBarStyle.Marquee;
             try
             {
                 var unique = selectedA.Concat(selectedB).Distinct().ToList();
@@ -351,26 +354,26 @@ namespace NavPro.Frontend.Dialogs
                 var selectedType = (ClashTypeChoice)clashType.SelectedItem;
                 var inputUnits = (Units)toleranceUnits.SelectedItem;
                 double documentTolerance = (double)tolerance.Value * UnitConversion.ScaleFactor(inputUnits, document.Units);
-                plan = service.BuildPreview(selectedA, selectedB, selectedType.Type, documentTolerance);
-                ApplyNameOptions();
+                plan = service.BuildPreview(selectedA, selectedB, selectedType.Type, documentTolerance, selfIntersect.Checked);
+                ApplyNameOptions(stagedNames);
                 var primitivesA = SelectedPrimitives(aTriangles, aLines, aPoints);
                 var primitivesB = SelectedPrimitives(bTriangles, bLines, bPoints);
                 foreach (var pair in plan)
                 {
                     pair.PrimitiveTypesA = primitivesA; pair.PrimitiveTypesB = primitivesB;
-                    pair.SelfIntersect = selfIntersect.Checked;
+                    pair.SelfIntersect = selfIntersect.Checked && pair.A.StableKey == pair.B.StableKey;
                     pair.CompositeObjectClashing = compositeObjectClashing.Checked;
                     if (primitivesA == 0 || primitivesB == 0) pair.Validation = "Invalid: select geometry types for both sides";
                 }
-                foreach (var pair in plan)
-                    grid.Rows.Add(pair.A.Path, pair.B.Path, pair.TestName, pair.Type.ToString(),
-                    FormatTolerancePreview(tolerance.Value, (Units)toleranceUnits.SelectedItem), GeometryLabel(pair.PrimitiveTypesA, pair.SelfIntersect), GeometryLabel(pair.PrimitiveTypesB, pair.SelfIntersect), pair.CompositeObjectClashing ? "Enabled" : "Disabled", pair.Validation);
+                RenderPlan();
                 int ready = plan.Count(p => p.Ready);
                 int empty = plan.Count(p => p.A.ItemCount == 0 || p.B.ItemCount == 0);
                 int warnings = plan.Count(p => p.Validation.StartsWith("Warning:", StringComparison.Ordinal));
                 int duplicate = plan.Count(p => p.Validation.StartsWith("Duplicate", StringComparison.Ordinal));
                 summary.Text = $"Preview: {plan.Count:N0} A/B pairs  ·  {ready:N0} ready  ·  {empty:N0} empty Search Set rows ({warnings:N0} allowed with warning)  ·  {duplicate:N0} duplicate rows. Type: {selectedType.Label}; tolerance: {tolerance.Value:G6} {inputUnits} (stored as {documentTolerance:G6} {document.Units}).";
-                status.Text = "Review every pair and validation status. Creating tests will not run them; run and review results in Clash Detective.";
+                status.Text = stagedNames.Count>0
+                    ? "Preview refreshed. Existing proposed names were retained. Review type, tolerance, geometry and composite settings; verify clash rules in Clash Detective."
+                    : "Review each pair's type, tolerance, geometry and composite settings. Verify clash rules in Clash Detective; creation does not run tests.";
             }
             catch (Exception ex) { status.Text = "Preview failed: " + ex.Message; }
             finally { if (!IsDisposed) { busy = false; progress.Style = ProgressBarStyle.Blocks; SetControls(); } }
@@ -404,6 +407,42 @@ namespace NavPro.Frontend.Dialogs
                 MessageBox.Show(this, status.Text, "Clash Matrix creation failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally { busy = false; SetControls(); }
+        }
+        private void ExportExcel()
+        {
+            try
+            {
+                grid.EndEdit();
+                if(createdForCurrentPlan||!plan.Any(p=>p.Ready))throw new InvalidOperationException("Preview eligible pairs before exporting.");
+                using(var save=new SaveFileDialog{Filter="Excel workbook (*.xlsx)|*.xlsx",FileName="NavPro-Clash-Matrix-Names.xlsx"})
+                if(save.ShowDialog(this)==DialogResult.OK)
+                {ClashMatrixWorkbook.Write(save.FileName,plan,document.Units);status.Text="Exported "+plan.Count(p=>p.Ready)+" eligible pairs. Edit yellow New clash test name cells, save, then Import Excel. Sources and settings stay unchanged.";}
+            }
+            catch(Exception ex){status.Text="Excel export: "+ex.Message;}
+        }
+        private void ImportExcel()
+        {
+            using(var open=new OpenFileDialog{Filter="Excel workbook (*.xlsx)|*.xlsx"})if(open.ShowDialog(this)==DialogResult.OK)
+                try{StageWorkbook(open.FileName);}catch(Exception ex){status.Text="Excel import: "+ex.Message;MessageBox.Show(this,status.Text,"Clash Matrix Excel import",MessageBoxButtons.OK,MessageBoxIcon.Warning);}
+        }
+        internal void StageWorkbook(string path)
+        {
+            if(busy||createdForCurrentPlan)throw new InvalidOperationException("Preview the matrix before importing names.");
+            grid.EndEdit();
+            var fresh=service.ReadSnapshot();
+            var setIds=new System.Collections.Generic.HashSet<Guid>(fresh.Sets.Where(s=>s.Set!=null).Select(s=>s.Set.Guid));
+            if(plan.Any(p=>(p.A.Set!=null&&!setIds.Contains(p.A.Set.Guid))||(p.B.Set!=null&&!setIds.Contains(p.B.Set.Guid))))throw new InvalidOperationException("A source set is missing. Refresh and preview again.");
+            var imported=ClashMatrixWorkbook.Read(path,plan,document.Units,fresh.ExistingTests.Select(t=>t.DisplayName));
+            var previousNames=plan.GroupBy(ClashMatrixWorkbook.PairIdentity).ToDictionary(g=>g.Key,g=>g.First().TestName,StringComparer.OrdinalIgnoreCase);
+            int changed=imported.Count(p=>previousNames[ClashMatrixWorkbook.PairIdentity(p)]!=p.TestName);
+            var changedPairs=new HashSet<string>(imported.Where(p=>previousNames[ClashMatrixWorkbook.PairIdentity(p)]!=p.TestName).Select(ClashMatrixWorkbook.PairIdentity),StringComparer.OrdinalIgnoreCase);
+            plan=imported; snapshot=fresh; RenderPlan(changedPairs);
+            if(grid.Rows.Count>0){grid.ClearSelection();grid.CurrentCell=grid.Rows[0].Cells["Test"];grid.FirstDisplayedScrollingColumnIndex=grid.Columns["Test"].Index;}
+            summary.Text="Excel preview: "+plan.Count+" pair(s); "+changed+" proposed name(s) updated. Sources and settings preserved.";
+            status.Text=changed==0
+                ? "No different names found. Edit the yellow New clash test name cells, save the Excel file, then import it again. No tests changed."
+                : changed+" proposed name(s) updated from Excel. Review the highlighted names, then Create previewed tests. No tests created or run yet.";
+            SetControls();
         }
 
         private void RunClashes()
@@ -451,39 +490,31 @@ namespace NavPro.Frontend.Dialogs
             runClashes.Enabled = !busy && pendingRunNames.Count > 0;
             sideA.Enabled = sideB.Enabled = sideAGroup.Enabled = sideBGroup.Enabled = clashType.Enabled = tolerance.Enabled = !busy;
             toleranceUnits.Enabled = !busy;
-            foreach (var option in new Control[] { aTriangles, aLines, aPoints, bTriangles, bLines, bPoints, selfIntersect, excludeSelfSelf, compositeObjectClashing }) option.Enabled = !busy;
+            foreach (var option in new Control[] { aTriangles, aLines, aPoints, bTriangles, bLines, bPoints, selfIntersect, compositeObjectClashing }) option.Enabled = !busy;
             namePrefix.Enabled = nameSeparator.Enabled = !busy;
             create.Enabled = !busy && !createdForCurrentPlan && plan.Any(p => p.Ready);
+            exportExcel.Enabled = importExcel.Enabled = !busy && !createdForCurrentPlan && plan.Any(p=>p.Ready);
             close.Enabled = !busy;
             close.Text = busy ? "Working…" : "Close";
         }
 
         private void ApplyEditedName(int rowIndex)
         {
-            if (rowIndex < 0 || rowIndex >= plan.Count) return;
-            plan[rowIndex].TestName = Convert.ToString(grid.Rows[rowIndex].Cells["Test"].Value) ?? string.Empty;
-            var existing = new HashSet<string>(snapshot.ExistingTests.Select(t => t.DisplayName), StringComparer.OrdinalIgnoreCase);
-            var duplicateNames = new HashSet<string>(plan.GroupBy(p => p.TestName, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => g.Key), StringComparer.OrdinalIgnoreCase);
-            foreach (var pair in plan)
-            {
-                if (string.IsNullOrWhiteSpace(pair.TestName)) pair.Validation = "Invalid: test name is blank";
-                else if (existing.Contains(pair.TestName)) pair.Validation = "Existing test name";
-                else if (duplicateNames.Contains(pair.TestName)) pair.Validation = "Duplicate test name";
-                else if (pair.Validation == "Invalid: test name is blank" || pair.Validation == "Duplicate test name" || pair.Validation == "Existing test name") pair.Validation = "Ready";
-                grid.Rows[plan.IndexOf(pair)].Cells["Status"].Value = pair.Validation;
-            }
-            create.Enabled = !busy && plan.Any(p => p.Ready);
+            if (renderingPreview || rowIndex < 0 || rowIndex >= grid.Rows.Count || !(grid.Rows[rowIndex].Tag is ClashMatrixPair edited) || !plan.Contains(edited)) return;
+            edited.TestName = Convert.ToString(grid.Rows[rowIndex].Cells["Test"].Value) ?? string.Empty;
+            RevalidateNames();
+            SetControls();
         }
 
-        private void ApplyNameOptions()
+        private void ApplyNameOptions(Dictionary<string,string> stagedNames=null)
         {
             if (plan.Count == 0) return;
             foreach (var pair in plan)
             {
-                pair.TestName = (namePrefix.Text ?? string.Empty) + pair.A.Name + (nameSeparator.Text ?? string.Empty) + pair.B.Name;
-                int row = plan.IndexOf(pair);
-                if (row < grid.Rows.Count) grid.Rows[row].Cells["Test"].Value = pair.TestName;
+                pair.TestName = stagedNames!=null&&stagedNames.TryGetValue(ClashMatrixWorkbook.PairIdentity(pair),out var staged)
+                    ? staged : (namePrefix.Text ?? string.Empty) + pair.A.Name + (nameSeparator.Text ?? string.Empty) + pair.B.Name;
             }
+            foreach(DataGridViewRow row in grid.Rows)if(row.Tag is ClashMatrixPair pair)row.Cells["Test"].Value=pair.TestName;
             RevalidateNames();
         }
 
@@ -496,11 +527,31 @@ namespace NavPro.Frontend.Dialogs
                 if (string.IsNullOrWhiteSpace(pair.TestName)) pair.Validation = "Invalid: test name is blank";
                 else if (existing.Contains(pair.TestName)) pair.Validation = "Existing test name";
                 else if (duplicateNames.Contains(pair.TestName)) pair.Validation = "Duplicate test name";
-                else if (pair.Validation == "Invalid: test name is blank" || pair.Validation == "Duplicate test name" || pair.Validation == "Existing test name") pair.Validation = "Ready";
-                int row = plan.IndexOf(pair);
-                if (row < grid.Rows.Count) grid.Rows[row].Cells["Status"].Value = pair.Validation;
+                else if (pair.Validation == "Invalid: test name is blank" || pair.Validation == "Duplicate test name" || pair.Validation == "Existing test name")
+                    pair.Validation = NavPro.Backend.Core.ClashPairPolicy.EmptySourceValidation(pair.A.ItemCount,pair.A.IsSearchSet,pair.B.ItemCount,pair.B.IsSearchSet) ?? "Ready";
             }
+            foreach(DataGridViewRow row in grid.Rows)if(row.Tag is ClashMatrixPair pair)row.Cells["Status"].Value=pair.Validation;
             create.Enabled = !busy && plan.Any(p => p.Ready);
+        }
+
+        private void RenderPlan(ISet<string> changedPairs=null)
+        {
+            renderingPreview=true;grid.SuspendLayout();
+            try
+            {
+                grid.Rows.Clear();var display=(Units)toleranceUnits.SelectedItem;
+                foreach(var pair in plan)
+                {
+                    var row=new DataGridViewRow{Tag=pair};
+                    row.CreateCells(grid,pair.A.Path,pair.B.Path,pair.TestName,pair.Type.ToString(),
+                        (pair.Tolerance*UnitConversion.ScaleFactor(document.Units,display)).ToString("G6")+" "+display,
+                        GeometryLabel(pair.PrimitiveTypesA,pair.SelfIntersect),GeometryLabel(pair.PrimitiveTypesB,pair.SelfIntersect),pair.CompositeObjectClashing?"Enabled":"Disabled",pair.Validation);
+                    grid.Rows.Add(row);
+                    if(pair.TestName!=(namePrefix.Text??"")+pair.A.Name+(nameSeparator.Text??"")+pair.B.Name || changedPairs!=null&&changedPairs.Contains(ClashMatrixWorkbook.PairIdentity(pair)))
+                    { row.Cells["Test"].Style.BackColor=DialogTheme.Selection;row.Cells["Test"].ToolTipText="Custom proposed name; retained when Preview matrix is rerun for this pair."; }
+                }
+            }
+            finally{grid.ResumeLayout();renderingPreview=false;}
         }
 
         private static PrimitiveTypes SelectedPrimitives(CheckBox triangles, CheckBox lines, CheckBox points)

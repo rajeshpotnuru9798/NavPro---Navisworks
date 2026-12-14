@@ -23,15 +23,30 @@ namespace NavPro.Backend.Services
 
         public ClashStatusImportReport ReadReport(string path)
         {
-            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) throw new FileNotFoundException("Choose an exported Clash Dashboard XML or CSV file.", path);
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) throw new FileNotFoundException("Choose a NavPro Excel status workbook or an exported Clash Dashboard XML/CSV file.", path);
             var report = new ClashStatusImportReport { FilePath = Path.GetFullPath(path), FileType = Path.GetExtension(path).TrimStart('.').ToUpperInvariant() };
             if (string.Equals(Path.GetExtension(path), ".xml", StringComparison.OrdinalIgnoreCase)) ReadXml(report);
             else if (string.Equals(Path.GetExtension(path), ".csv", StringComparison.OrdinalIgnoreCase)) ReadCsv(report);
-            else throw new InvalidOperationException("Choose a .xml or .csv file exported from the NavPro Clash Dashboard.");
+            else if (string.Equals(Path.GetExtension(path), ".xlsx", StringComparison.OrdinalIgnoreCase)) report.Records.AddRange(ClashReviewWorkbook.ReadStatuses(path));
+            else throw new InvalidOperationException("Choose a NavPro .xlsx status workbook or .xml/.csv clash report.");
             if (report.Records.Count == 0) throw new InvalidDataException("The report contains no Clash result rows.");
+            foreach (var record in report.Records) record.SourceFile = report.FilePath;
             foreach (string status in StandardStatuses)
                 if (report.Records.Any(r => string.Equals(CanonicalStatus(r.Status), status, StringComparison.Ordinal))) report.AvailableStatuses.Add(status);
             return report;
+        }
+
+        public ClashStatusImportReport ReadReports(IEnumerable<string> paths)
+        {
+            var files = (paths ?? Enumerable.Empty<string>()).Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (files.Count == 0) throw new InvalidOperationException("Choose at least one XML clash report.");
+            if (files.Count > 1 && files.Any(path => !string.Equals(Path.GetExtension(path), ".xml", StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidOperationException("Bulk import accepts XML reports only. Load Excel or CSV files individually.");
+            var combined = new ClashStatusImportReport { FilePath = string.Join("; ", files), FileType = files.Count == 1 ? Path.GetExtension(files[0]).TrimStart('.').ToUpperInvariant() : "XML (" + files.Count + " files)" };
+            foreach (string file in files) combined.Records.AddRange(ReadReport(file).Records);
+            foreach (string status in StandardStatuses)
+                if (combined.Records.Any(r => string.Equals(CanonicalStatus(r.Status), status, StringComparison.Ordinal))) combined.AvailableStatuses.Add(status);
+            return combined;
         }
 
         public ClashStatusImportPreview Preview(ClashStatusImportReport report, IEnumerable<string> selectedStatuses)
@@ -54,13 +69,15 @@ namespace NavPro.Backend.Services
                 if (targetStatus == null) { row.Disposition = ClashStatusImportDisposition.InvalidStatus; row.Details = "Report status is not a standard Navisworks status."; preview.InvalidStatusCount++; preview.Rows.Add(row); continue; }
                 if (!selected.Contains(targetStatus)) { row.Disposition = ClashStatusImportDisposition.StatusNotSelected; row.Details = "Status excluded by selection."; preview.FilteredOutCount++; preview.Rows.Add(row); continue; }
                 bool hasItemA = !string.IsNullOrWhiteSpace(source.ItemA), hasItemB = !string.IsNullOrWhiteSpace(source.ItemB);
-                if (string.IsNullOrWhiteSpace(source.TestName) || string.IsNullOrWhiteSpace(source.ClashName) || hasItemA != hasItemB)
+                if (source.TestId==null&&(string.IsNullOrWhiteSpace(source.TestName) || string.IsNullOrWhiteSpace(source.ClashName) || hasItemA != hasItemB))
                 { row.Disposition = ClashStatusImportDisposition.IncompleteIdentity; row.Details = "Test and clash names are required; item names must be supplied as a pair."; preview.IncompleteIdentityCount++; preview.Rows.Add(row); continue; }
 
                 var matches = FindMatches(source, matchIndex);
+                if(source.TestId!=null&&matches.Count!=1)throw new InvalidOperationException("A workbook clash is missing, renamed or ambiguous. Refresh and export again.");
                 if (matches.Count == 0) { row.Disposition = ClashStatusImportDisposition.NotFound; row.Details = "No result matched this report row."; preview.NotFoundCount++; preview.Rows.Add(row); continue; }
                 if (matches.Count > 1) { row.Disposition = ClashStatusImportDisposition.Ambiguous; row.Details = matches.Count.ToString("N0", CultureInfo.CurrentCulture) + " results matched; left unchanged."; preview.AmbiguousCount++; preview.Rows.Add(row); continue; }
                 var match = matches[0];
+                ValidateWorkbookSource(source,match);
                 row.CurrentStatus = match.Result.Status.ToString(); row.TargetIdentity = match.Identity;
                 if (!pending.TryGetValue(match.Identity, out var duplicates)) pending[match.Identity] = duplicates = new List<ClashStatusImportPreviewRow>();
                 duplicates.Add(row);
@@ -110,6 +127,7 @@ namespace NavPro.Backend.Services
                 if (candidates.Count != 1 || !string.Equals(candidates[0].Result.Status.ToString(), action.CurrentStatus, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidOperationException("The Clash results changed after preview. Refresh the report and preview again; no statuses were changed.");
                 if (!Enum.TryParse(action.TargetStatus, true, out ClashResultStatus target)) throw new InvalidOperationException("The preview contains an unsupported clash status.");
+                ValidateWorkbookSource(source,candidates[0]);
                 resolved.Add(Tuple.Create(action, candidates[0], target));
             }
 
@@ -166,13 +184,24 @@ namespace NavPro.Backend.Services
                     var itemB = representative == null ? null : representative.Item2;
                     entries.Add(new NativeEntry
                     {
-                        TestId = test.Guid.ToString("D"), TestName = test.DisplayName ?? "", ClashName = result.DisplayName ?? "",
+                        TestId = test.Guid.ToString("D"), ResultId = ((SavedItem)result).Guid.ToString("D"), TestName = test.DisplayName ?? "", ClashName = result.DisplayName ?? "",
                         ItemA = itemA == null ? "" : itemA.DisplayName ?? "", ItemB = itemB == null ? "" : itemB.DisplayName ?? "",
                         ModelA = ModelName(itemA), ModelB = ModelName(itemB), Result = result
                     });
                 }
             }
             return entries;
+        }
+        public void ExportWorkbook(string path,IEnumerable<string> selectedTestIds=null)
+        {
+            CheckHost();var ids=selectedTestIds==null?null:new HashSet<string>(selectedTestIds,StringComparer.OrdinalIgnoreCase);
+            ClashReviewWorkbook.WriteStatuses(path,ReadNativeEntries().Where(e=>ids==null||ids.Contains(e.TestId)).Select(ToWorkbookRecord));
+        }
+        private static ClashStatusImportRecord ToWorkbookRecord(NativeEntry e)=>new ClashStatusImportRecord{TestId=e.TestId,ResultId=e.ResultId,TestName=e.TestName,ClashName=e.ClashName,OriginalStatus=e.Result.Status.ToString(),Status=e.Result.Status.ToString(),ItemA=e.ItemA,ItemB=e.ItemB,ModelA=e.ModelA,ModelB=e.ModelB};
+        private static void ValidateWorkbookSource(ClashStatusImportRecord source,NativeEntry current)
+        {
+            if(source.TestId!=null&&(source.OriginalStatus!=current.Result.Status.ToString()||source.BaselineHash!=ClashReviewWorkbook.StatusBaseline(ToWorkbookRecord(current))))
+                throw new InvalidOperationException("A workbook clash changed since export. Export a fresh status workbook before applying.");
         }
 
         private static string MatchKey(string test, string clash)
@@ -187,6 +216,7 @@ namespace NavPro.Backend.Services
         private static List<NativeEntry> FindMatches(ClashStatusImportRecord source, ILookup<string, NativeEntry> entries)
         {
             return entries[MatchKey(source.TestName, source.ClashName)].Where(e => EqualText(e.TestName, source.TestName) && EqualText(e.ClashName, source.ClashName)
+                && (source.TestId==null||(string.Equals(e.TestId,source.TestId,StringComparison.OrdinalIgnoreCase)&&string.Equals(e.ResultId,source.ResultId,StringComparison.OrdinalIgnoreCase)))
                 && (string.IsNullOrWhiteSpace(source.ItemA) || EqualText(e.ItemA, source.ItemA))
                 && (string.IsNullOrWhiteSpace(source.ItemB) || EqualText(e.ItemB, source.ItemB))
                 && (string.IsNullOrWhiteSpace(source.ModelA) || EqualFile(e.ModelA, source.ModelA))
@@ -229,11 +259,11 @@ namespace NavPro.Backend.Services
             }
 
             // Navisworks Manage's standard Clash Detective XML export uses exchange/batchtest/clashtests/clashtest/clashresults/clashresult.
-            var nativeNodes = documentXml.SelectNodes("//*[local-name()='clashtest']/*[local-name()='clashresults']/*[local-name()='clashresult']");
+            var nativeNodes = documentXml.SelectNodes("//*[local-name()='clashtest']//*[local-name()='clashresult']");
             if (nativeNodes == null || nativeNodes.Count == 0) throw new InvalidDataException("The XML contains no Navisworks clashresult rows. Export detailed Clash results to XML or use a NavPro Dashboard XML/CSV report.");
             foreach (XmlElement node in nativeNodes)
             {
-                var testNode = node.ParentNode == null ? null : node.ParentNode.ParentNode as XmlElement;
+                var testNode = node.SelectSingleNode("ancestor::*[local-name()='clashtest'][1]") as XmlElement;
                 report.Records.Add(new ClashStatusImportRecord
                 {
                     LineNumber = ++line,
@@ -329,8 +359,8 @@ namespace NavPro.Backend.Services
 
         private sealed class NativeEntry
         {
-            public string TestId; public string TestName; public string ClashName; public string ItemA; public string ItemB; public string ModelA; public string ModelB; public IClashResult Result;
-            public string Identity => TestId + "\u001f" + Normalize(TestName) + "\u001f" + Normalize(ClashName) + "\u001f" + Normalize(ItemA) + "\u001f" + Normalize(ItemB) + "\u001f" + Normalize(ModelA) + "\u001f" + Normalize(ModelB);
+            public string TestId; public string ResultId; public string TestName; public string ClashName; public string ItemA; public string ItemB; public string ModelA; public string ModelB; public IClashResult Result;
+            public string Identity => TestId + "\u001f" + ResultId + "\u001f" + Normalize(TestName) + "\u001f" + Normalize(ClashName) + "\u001f" + Normalize(ItemA) + "\u001f" + Normalize(ItemB) + "\u001f" + Normalize(ModelA) + "\u001f" + Normalize(ModelB);
         }
         private sealed class CsvRow { public int Line { get; } public List<string> Values { get; } public CsvRow(int line, List<string> values) { Line = line; Values = values; } }
     }

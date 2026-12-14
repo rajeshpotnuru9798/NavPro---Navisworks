@@ -29,6 +29,7 @@ namespace NavPro.Frontend.Dialogs
             Size = new Size(900, 680); MinimumSize = new Size(700, 520); StartPosition = FormStartPosition.CenterParent;
             BackColor = Color.FromArgb(241, 244, 248); MinimizeBox = false;
             BuildLayout();
+            NavPro.Frontend.Ui.DialogTheme.Apply(this);
             modelsMode.CheckedChanged += (s, e) => { if (modelsMode.Checked) RefreshTargets(); };
             setsMode.CheckedChanged += (s, e) => { if (setsMode.Checked) RefreshTargets(); };
             pin.CheckedChanged += (s, e) => TopMost = pin.Checked;
@@ -38,11 +39,12 @@ namespace NavPro.Frontend.Dialogs
         private void BuildLayout()
         {
             var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, Padding = new Padding(12) };
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 100));
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 168));
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 68));
-            var header = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(160, 0, 170), Padding = new Padding(16) };
+            var header = new Panel { Dock = DockStyle.Fill, BackColor = NavPro.Frontend.Ui.DialogTheme.Brand, Padding = new Padding(16) };
             header.Controls.Add(new Label { Text = "Colorizer", Font = new Font("Segoe UI Semibold", 21F), ForeColor = Color.White, AutoSize = true, Location = new Point(14, 8) });
             header.Controls.Add(new Label { Text = "Color loaded models or saved Selection / Search Sets with random colors or an Excel color map.", Font = new Font("Segoe UI", 9.5F), ForeColor = Color.White, AutoSize = true, Location = new Point(16, 46) });
             pin.Location = new Point(16, 70); header.Controls.Add(pin); root.Controls.Add(header, 0, 0);
@@ -80,7 +82,7 @@ namespace NavPro.Frontend.Dialogs
             NavPro.Frontend.Ui.ResizableLayout.Rows(root, 1, 2, 1, 0.3, "Colorizer instructions and loaded targets");
         }
 
-        private static Button Button(string text) => new Button { Text = text, AutoSize = true, Height = 28, Margin = new Padding(2, 3, 4, 3) };
+        private static Button Button(string text) => new NavPro.Frontend.Ui.ActionButton { Text = text, AutoSize = true, Height = 28, Margin = new Padding(2, 3, 4, 3) };
 
         private void RefreshTargets()
         {

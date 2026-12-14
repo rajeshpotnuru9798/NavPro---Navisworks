@@ -7,7 +7,11 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-if ([string]::IsNullOrWhiteSpace($Navisworks2025ApiDir)) { $Navisworks2025ApiDir = Join-Path $projectRoot 'Manage 2025 DLLs' }
+$dotnetCommand = (Get-Command dotnet -CommandType Application -ErrorAction Stop).Source
+if ([string]::IsNullOrWhiteSpace($Navisworks2025ApiDir)) {
+    $installed2025 = 'C:\Program Files\Autodesk\Navisworks Manage 2025'
+    $Navisworks2025ApiDir = if (Test-Path -LiteralPath (Join-Path $installed2025 'Autodesk.Navisworks.Api.dll')) { $installed2025 } else { Join-Path $projectRoot 'Manage 2025 DLLs' }
+}
 if ([string]::IsNullOrWhiteSpace($Navisworks2026ApiDir)) { $Navisworks2026ApiDir = Join-Path $projectRoot 'Manage 2026 DLLs' }
 $Navisworks2025ApiDir = [IO.Path]::GetFullPath($Navisworks2025ApiDir)
 $Navisworks2026ApiDir = [IO.Path]::GetFullPath($Navisworks2026ApiDir)
@@ -32,19 +36,19 @@ foreach ($build in $builds) {
 & (Join-Path $PSScriptRoot 'Create-Icons.ps1')
 Push-Location $projectRoot
 try {
-    & dotnet build NavPro.sln -c Release -t:Rebuild --nologo "-p:NavisworksInstallDir=$($builds[0].ApiDir)" -p:NavisworksApiAssemblyVersion=21.0.0.0
+    & $dotnetCommand build NavPro.sln -c Release -t:Rebuild --nologo "-p:NavisworksInstallDir=$($builds[0].ApiDir)" -p:NavisworksApiAssemblyVersion=21.0.0.0
     if ($LASTEXITCODE -ne 0) { throw 'Navisworks 2024 build failed' }
     if (-not $SkipTests) {
-        & './Tests/bin/Release/net48/NavPro.Tests.exe'
+        & (Join-Path $projectRoot 'Tests/bin/Release/net48/NavPro.Tests.exe')
         if ($LASTEXITCODE -ne 0) { throw 'Policy/adapter tests failed' }
-        & dotnet build './Tests/ReviewTools/NavPro.ReviewTools.Tests.csproj' -c Release --nologo
+        & $dotnetCommand build './Tests/ReviewTools/NavPro.ReviewTools.Tests.csproj' -c Release --nologo
         if ($LASTEXITCODE -ne 0) { throw 'Smart Review fixture build failed' }
-        & './Tests/ReviewTools/bin/Release/net48/NavPro.ReviewTools.Tests.exe'
+        & (Join-Path $projectRoot 'Tests/ReviewTools/bin/Release/net48/NavPro.ReviewTools.Tests.exe')
         if ($LASTEXITCODE -ne 0) { throw 'Smart Review geometry/adapter/UI tests failed' }
     } else { Write-Output 'Policy/adapter tests skipped by request.' }
-    & dotnet build NavPro.csproj -c Release2025 -t:Rebuild --nologo "-p:NavisworksInstallDir=$($builds[1].ApiDir)" -p:NavisworksApiAssemblyVersion=22.0.0.0
+    & $dotnetCommand build NavPro.csproj -c Release2025 -t:Rebuild --nologo "-p:NavisworksInstallDir=$($builds[1].ApiDir)" -p:NavisworksApiAssemblyVersion=22.0.0.0
     if ($LASTEXITCODE -ne 0) { throw 'Navisworks 2025 build failed' }
-    & dotnet build NavPro.csproj -c Release2026 -t:Rebuild --nologo "-p:NavisworksInstallDir=$($builds[2].ApiDir)" -p:NavisworksApiAssemblyVersion=23.0.0.0
+    & $dotnetCommand build NavPro.csproj -c Release2026 -t:Rebuild --nologo "-p:NavisworksInstallDir=$($builds[2].ApiDir)" -p:NavisworksApiAssemblyVersion=23.0.0.0
     if ($LASTEXITCODE -ne 0) { throw 'Navisworks 2026 build failed' }
     foreach ($build in $builds) {
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File './Tools/Verify-Registration.ps1' -NavisworksInstallDir $build.ApiDir -PluginAssemblyPath $build.Assembly
@@ -65,10 +69,10 @@ try {
         Copy-Item -LiteralPath $build.Assembly -Destination $version -Force
         Copy-Item -LiteralPath './Frontend/Plugins/SearchSetCreaterRibbon.xaml' -Destination $version -Force
         Copy-Item -LiteralPath './Frontend/Plugins/SearchSetCreaterRibbon.xaml' -Destination $languageVersion -Force
-        $icons = @('SmartReviewMenu16.png','SmartReviewMenu32.png','SmartClashGrouper16.png','SmartClashGrouper32.png','ChainageClashLocator16.png','ChainageClashLocator32.png','AiClashDescription16.png','AiClashDescription32.png','UtilitySeparationChecker16.png','UtilitySeparationChecker32.png','MaintenanceClearanceReview16.png','MaintenanceClearanceReview32.png','CoordinationChangeLog16.png','CoordinationChangeLog32.png','VerticalClearanceChecker16.png','VerticalClearanceChecker32.png','SearchSetCreater16.png','SearchSetCreater32.png','ClashMatrix16.png','ClashMatrix32.png','ClashApprover16.png','ClashApprover32.png','ClashRenamer16.png','ClashRenamer32.png','ClashTolerance16.png','ClashTolerance32.png','ClashStatusImport16.png','ClashStatusImport32.png','ClashRefreshModels16.png','ClashRefreshModels32.png','ClashColorizer16.png','ClashColorizer32.png','ContactInfo16.png','ContactInfo32.png','ClashDashboard16.png','ClashDashboard32.png')
+        $icons = @('SmartReviewMenu16.png','SmartReviewMenu32.png','SmartClashGrouper16.png','SmartClashGrouper32.png','ZoneCreator16.png','ZoneCreator32.png','CoordinatesSpotter16.png','CoordinatesSpotter32.png','ChainageClashLocator16.png','ChainageClashLocator32.png','AiClashDescription16.png','AiClashDescription32.png','UtilitySeparationChecker16.png','UtilitySeparationChecker32.png','MaintenanceClearanceReview16.png','MaintenanceClearanceReview32.png','CoordinationChangeLog16.png','CoordinationChangeLog32.png','VerticalClearanceChecker16.png','VerticalClearanceChecker32.png','SearchSetCreater16.png','SearchSetCreater32.png','ClashMatrix16.png','ClashMatrix32.png','Prechecks16.png','Prechecks32.png','NavRoute16.png','NavRoute32.png','ClashApprover16.png','ClashApprover32.png','ClashRenamer16.png','ClashRenamer32.png','ClashTolerance16.png','ClashTolerance32.png','ClashStatusImport16.png','ClashStatusImport32.png','ClashRefreshModels16.png','ClashRefreshModels32.png','ClashColorizer16.png','ClashColorizer32.png','ContactInfo16.png','ContactInfo32.png','ClashDashboard16.png','ClashDashboard32.png')
         foreach ($destination in @($assets,$languageAssets)) { Copy-Item -LiteralPath ($icons | ForEach-Object { Join-Path './Assets' $_ }) -Destination $destination -Force }
         foreach ($size in @(16,32)) {
-            foreach ($icon in @('SmartReviewMenu','SmartClashGrouper','ChainageClashLocator','AiClashDescription','UtilitySeparationChecker','MaintenanceClearanceReview','CoordinationChangeLog','VerticalClearanceChecker','SearchSetCreater','ClashMatrix','ClashApprover','ClashRenamer','ClashTolerance','ClashStatusImport','ClashRefreshModels','ClashColorizer','ContactInfo','ClashDashboard')) {
+            foreach ($icon in @('SmartReviewMenu','SmartClashGrouper','ZoneCreator','CoordinatesSpotter','ChainageClashLocator','AiClashDescription','UtilitySeparationChecker','MaintenanceClearanceReview','CoordinationChangeLog','VerticalClearanceChecker','SearchSetCreater','ClashMatrix','Prechecks','NavRoute','ClashApprover','ClashRenamer','ClashTolerance','ClashStatusImport','ClashRefreshModels','ClashColorizer','ContactInfo','ClashDashboard')) {
                 $image = [Drawing.Image]::FromFile((Join-Path $assets "$icon$size.png"))
                 try { if ($image.Width -ne $size -or $image.Height -ne $size) { throw "Incorrect $icon icon size in $($build.Folder)" } } finally { $image.Dispose() }
             }
@@ -79,7 +83,8 @@ try {
     Copy-Item -LiteralPath './README.md','./VERIFICATION.md' -Destination $contents -Force
     $docs = Join-Path $contents 'Docs'
     New-Item -ItemType Directory -Force -Path $docs | Out-Null
-    Copy-Item -LiteralPath './Docs/Jacobs-Branding.md','./Docs/Smart-Review.md','./Docs/Vertical-Clearance-Checker.md','./Docs/Navisworks-2026-Compatibility.md' -Destination $docs -Force
+    Copy-Item -LiteralPath './Docs/Review-Excel-Workflows.md','./Docs/Button-Interaction-Design.md','./Docs/Button-Performance-1.0.46.md' -Destination $docs -Force
+    Copy-Item -LiteralPath './Docs/Clash-Names-Excel.md','./Docs/Tolerance-Excel.md','./Docs/Jacobs-Branding.md','./Docs/Smart-Review.md','./Docs/Vertical-Clearance-Checker.md','./Docs/Navisworks-2026-Compatibility.md' -Destination $docs -Force
 
     [xml]$manifest = Get-Content (Join-Path $bundle 'PackageContents.xml') -Raw
     foreach ($relative in @($manifest.ApplicationPackage.HelpFile,$manifest.ApplicationPackage.Icon)) {
@@ -109,7 +114,6 @@ try {
             if (!$ribbon.SelectSingleNode("//*[local-name()='NWRibbonButton' and @Id='ContactInfo' and @Text='Contact Info']")) { throw "Contact Info button missing in $locale" }
             if (!$ribbon.SelectSingleNode("//*[local-name()='RibbonPanelSource' and @Title='Clash Review']/*[local-name()='NWRibbonButton' and @Id='ClashTolerance' and @Text='Tolerance Updater']")) { throw "Tolerance Updater button missing in $locale" }
             if (!$ribbon.SelectSingleNode("//*[local-name()='RibbonPanelSource' and @Title='Clash Review']/*[local-name()='NWRibbonButton' and @Id='ClashStatusImport' and @Text='Import Clash Status']")) { throw "Import Clash Status button missing in $locale" }
-            if (!$ribbon.SelectSingleNode("//*[local-name()='RibbonPanelSource' and @Title='Clash Review']/*[local-name()='NWRibbonButton' and @Id='ClashRefreshModels' and @Text='Refresh Models']")) { throw "Refresh Models button missing in $locale" }
             if (!$ribbon.SelectSingleNode("//*[local-name()='RibbonPanelSource' and @Title='Clash Review']/*[local-name()='NWRibbonButton' and @Id='ClashColorizer' and @Text='Colorizer']")) { throw "Colorizer button missing in $locale" }
             $smartPanel = $ribbon.SelectSingleNode("//*[local-name()='RibbonPanelSource' and @Title='Smart Review']")
             $smartControls = @($smartPanel.SelectNodes('*'))
@@ -122,12 +126,16 @@ try {
                 if ($ribbon.SelectNodes("//*[@Id='$($item.Id)']").Count -ne 1) { throw "Duplicate Smart Review command in $locale" }
             }
             $smartButtons = @($smartItems | ForEach-Object { $_.Id })
-            if (($smartButtons -join ',') -ne 'ChainageClashLocator,AiClashDescription,UtilitySeparationChecker,MaintenanceClearanceReview,CoordinationChangeLog,VerticalClearanceChecker') { throw "Unexpected Smart Review button order in $locale" }
-            foreach ($tool in @('SmartClashGrouper','ChainageClashLocator','AiClashDescription','UtilitySeparationChecker','MaintenanceClearanceReview','CoordinationChangeLog','VerticalClearanceChecker')) {
+            foreach ($archived in @('UtilitySeparationChecker','MaintenanceClearanceReview')) {
+                if ($ribbon.SelectSingleNode("//*[local-name()='NWRibbonButton' and @Id='$archived']")) { throw "Archived tool appears on ribbon: $archived in $locale" }
+            }
+            if (!$ribbon.SelectSingleNode("//*[local-name()='NWRibbonButton' and @Id='AiClashDescription' and @Text='Clash Description Assistant']")) { throw "Clash Description Assistant label mismatch in $locale" }
+            if (($smartButtons -join ',') -ne 'ChainageClashLocator,AiClashDescription,CoordinationChangeLog,VerticalClearanceChecker,CoordinatesSpotter,AttributesExporter,ClashDecisionAssistant,NavRoute') { throw "Unexpected Smart Review button order in $locale" }
+            foreach ($tool in @('SmartClashGrouper','ChainageClashLocator','AiClashDescription','CoordinationChangeLog','VerticalClearanceChecker')) {
                 if (!$ribbon.SelectSingleNode("//*[local-name()='NWRibbonButton' and @Id='$tool']")) { throw "Missing new review tool $tool in $locale" }
             }
             $reviewButtons = @($ribbon.SelectNodes("//*[local-name()='RibbonPanelSource' and @Title='Clash Review']/*[local-name()='NWRibbonButton']") | ForEach-Object { $_.Id })
-            if (($reviewButtons -join ',') -ne 'ClashRenamer,ClashTolerance,ClashApprover,ClashStatusImport,ClashRefreshModels,ClashColorizer,SmartClashGrouper') { throw "Unexpected Clash Review button order in $locale" }
+            if (($reviewButtons -join ',') -ne 'Prechecks,ClashRenamer,ClashTolerance,ClashApprover,ZoneCreator,ClashStatusImport,ClashRefreshModels,ClashColorizer,SmartClashGrouper') { throw "Unexpected Clash Review button order in $locale" }
         }
     }
     Write-Output 'PASS package paths, v21/v22/v23 runtime targets, locale ribbon assets, 16/32px icons and per-binary SHA256.'

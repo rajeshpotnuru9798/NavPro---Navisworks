@@ -39,13 +39,13 @@ namespace NavPro.Backend.Services
             }
             return output;
         }
-        private static XDocument Xml(ZipArchive zip, string name)
+        private static XDocument Xml(ZipArchive zip, string name, long maximum=20000000)
         {
             var entry = zip.GetEntry(name) ?? throw new InvalidDataException("Missing workbook part: " + name);
-            if (entry.Length > 20000000) throw new InvalidDataException("Workbook part exceeds 20 MB.");
-            using (var stream = entry.Open()) using (var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 20000000 })) return XDocument.Load(reader);
+            if (entry.Length > maximum) throw new InvalidDataException("Workbook part exceeds the size limit.");
+            using (var stream = entry.Open()) using (var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = maximum })) return XDocument.Load(reader);
         }
-        internal static List<List<string>> ReadWorkbook(string path)
+        internal static List<List<string>> ReadWorkbook(string path, long maximum=20000000)
         {
             XNamespace ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main", rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
             using (var stream = File.OpenRead(path)) using (var zip = new ZipArchive(stream, ZipArchiveMode.Read))
@@ -57,9 +57,9 @@ namespace NavPro.Backend.Services
                 string target = (string)link.Attribute("Target");
                 var uri = new Uri(new Uri("https://workbook.invalid/xl/workbook.xml"), target);
                 if (uri.Host != "workbook.invalid" || !uri.AbsolutePath.StartsWith("/xl/worksheets/", StringComparison.Ordinal)) throw new InvalidDataException("Unsupported worksheet location.");
-                var shared = zip.GetEntry("xl/sharedStrings.xml") == null ? new List<string>() : Xml(zip, "xl/sharedStrings.xml").Descendants(ns + "si").Select(e => string.Concat(e.Descendants(ns + "t").Select(t => t.Value))).ToList();
+                var shared = zip.GetEntry("xl/sharedStrings.xml") == null ? new List<string>() : Xml(zip, "xl/sharedStrings.xml",maximum).Descendants(ns + "si").Select(e => string.Concat(e.Descendants(ns + "t").Select(t => t.Value))).ToList();
                 var output = new List<List<string>>();
-                foreach (var row in Xml(zip, uri.AbsolutePath.TrimStart('/')).Descendants(ns + "row"))
+                foreach (var row in Xml(zip, uri.AbsolutePath.TrimStart('/'),maximum).Descendants(ns + "row"))
                 {
                     var values = Enumerable.Repeat("", 9).ToList();
                     foreach (var cell in row.Elements(ns + "c"))
@@ -72,7 +72,7 @@ namespace NavPro.Backend.Services
                         if ((string)cell.Attribute("t") == "s") { if (!int.TryParse(value, out int i) || i < 0 || i >= shared.Count) throw new InvalidDataException("Invalid shared string."); value = shared[i]; }
                         values[column - 1] = value;
                     }
-                    if (values.Any(v => v.Length > 0)) output.Add(values);
+                    if (values.Any(v => v.Length > 0)) {if(output.Count>=100001)throw new InvalidDataException("Workbook exceeds 100,000 data rows.");output.Add(values);}
                 }
                 return output;
             }

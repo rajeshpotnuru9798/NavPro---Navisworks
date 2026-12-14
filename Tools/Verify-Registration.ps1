@@ -18,6 +18,10 @@ $resolve = [ResolveEventHandler] {
 try {
     $plugin = [Reflection.Assembly]::ReflectionOnlyLoadFrom($PluginAssemblyPath)
     $type = $plugin.GetType('NavPro.Frontend.Plugins.SearchSetCreaterPlugin',$true)
+    $zoneTool = $plugin.GetType('NavPro.Frontend.Plugins.ZoneDrawPlugin',$true)
+    if ($zoneTool.BaseType.FullName -ne 'Autodesk.Navisworks.Api.Plugins.ToolPlugin') { throw 'Zone drawing plugin base class mismatch' }
+    $zoneRegistration = [Reflection.CustomAttributeData]::GetCustomAttributes($zoneTool) | Where-Object { $_.AttributeType.FullName -eq 'Autodesk.Navisworks.Api.Plugins.PluginAttribute' }
+    if (!$zoneRegistration -or $zoneRegistration.ConstructorArguments[0].Value -ne 'ZoneDraw') { throw 'Zone drawing plugin registration missing' }
     if ($type.BaseType.FullName -ne 'Autodesk.Navisworks.Api.Plugins.CommandHandlerPlugin') { throw 'Incorrect plugin base class' }
     $attributes = [Reflection.CustomAttributeData]::GetCustomAttributes($type)
     $registration = $attributes | Where-Object { $_.AttributeType.FullName -eq 'Autodesk.Navisworks.Api.Plugins.PluginAttribute' }
@@ -73,16 +77,15 @@ try {
     if (!$ribbon.SelectSingleNode("//*[local-name()='NWRibbonButton' and @Id='ClashMatrix']")) { throw 'Ribbon XAML Clash Matrix command ID mismatch' }
     if (!$ribbon.SelectSingleNode("//*[local-name()='NWRibbonButton' and @Id='ClashApprover' and @Text='Status Updater']")) { throw 'Ribbon XAML Status Updater button mismatch' }
     if (!$ribbon.SelectSingleNode("//*[local-name()='RibbonPanelSource' and @Title='Clash Review']/*[local-name()='NWRibbonButton' and @Id='ClashStatusImport' and @Text='Import Clash Status']")) { throw 'Ribbon XAML Import Clash Status button mismatch' }
-    if (!$ribbon.SelectSingleNode("//*[local-name()='RibbonPanelSource' and @Title='Clash Review']/*[local-name()='NWRibbonButton' and @Id='ClashRefreshModels' and @Text='Refresh Models']")) { throw 'Ribbon XAML Refresh Models button mismatch' }
     if (!$ribbon.SelectSingleNode("//*[local-name()='RibbonPanelSource' and @Title='Clash Review']/*[local-name()='NWRibbonButton' and @Id='ClashColorizer' and @Text='Colorizer']")) { throw 'Ribbon XAML Colorizer button mismatch' }
     if (!$ribbon.SelectSingleNode("//*[local-name()='RibbonPanelSource' and @Title='Clash Review']/*[local-name()='NWRibbonButton' and @Id='ClashRenamer' and @Text='Renamer']")) { throw 'Ribbon XAML Clash Renamer button mismatch' }
     if (!$ribbon.SelectSingleNode("//*[local-name()='NWRibbonButton' and @Id='ContactInfo' and @Text='Contact Info']")) { throw 'Ribbon XAML Contact Info button mismatch' }
     if (!$ribbon.SelectSingleNode("//*[local-name()='RibbonPanelSource' and @Title='Export']/*[local-name()='NWRibbonButton' and @Id='ClashDashboard' and @Text='Clash Dashboard']")) { throw 'Clash Dashboard is not in the Export panel' }
     if (!$ribbon.SelectSingleNode("//*[local-name()='RibbonPanelSource' and @Title='Clash Review']/*[local-name()='NWRibbonButton' and @Id='ClashTolerance' and @Text='Tolerance Updater']")) { throw 'Tolerance Updater ribbon button mismatch' }
-    foreach ($id in @('SmartClashGrouper','ChainageClashLocator','AiClashDescription','UtilitySeparationChecker','MaintenanceClearanceReview','CoordinationChangeLog','VerticalClearanceChecker')) {
+    foreach ($id in @('ZoneCreator','CoordinatesSpotter','SmartClashGrouper','ChainageClashLocator','AiClashDescription','CoordinationChangeLog','VerticalClearanceChecker')) {
         $attribute = $command | Where-Object { $_.ConstructorArguments[0].Value -eq $id }
         if (!$attribute) { throw "Missing review command metadata: $id" }
-        $panel = if ($id -eq 'SmartClashGrouper') { 'Clash Review' } else { 'Smart Review' }
+        $panel = if ($id -eq 'SmartClashGrouper' -or $id -eq 'ZoneCreator') { 'Clash Review' } else { 'Smart Review' }
         $display = ($attribute.NamedArguments | Where-Object { $_.MemberName -eq 'DisplayName' }).TypedValue.Value
         $button = $ribbon.SelectSingleNode("//*[local-name()='RibbonPanelSource' and @Title='$panel']//*[local-name()='NWRibbonButton' and @Id='$id']")
         if (!$button -or $button.Text -ne $display) { throw "Review command metadata/placement/label mismatch: $id" }
@@ -97,7 +100,8 @@ try {
     if (!$clashReference -or $clashReference.Version.Major -ne $apiMajor) { throw 'Plug-in Clash API reference does not match the supplied Navisworks API.' }
     $bridgeReference = $plugin.GetReferencedAssemblies() | Where-Object { $_.Name -eq 'Autodesk.Navisworks.ComApi' }
     if ($bridgeReference -and $bridgeReference.Version.Major -ne $apiMajor) { throw 'Plug-in COM geometry bridge does not match the supplied Navisworks API.' }
+    if ((Test-Path -LiteralPath (Join-Path $NavisworksInstallDir 'Autodesk.Navisworks.ComApi.dll')) -and !$bridgeReference) { throw 'COM bridge was supplied but is missing from the plug-in references.' }
     if ($apiMajor -eq 23 -and !$bridgeReference) { throw 'The 2026 build must include its supplied public COM geometry bridge.' }
-    Write-Output "PASS metadata registration: $($type.FullName) derives from CommandHandlerPlugin; SearchSetCreater, ClashMatrix, ClashApprover (Status Updater), ClashStatusImport, ClashRefreshModels, ClashColorizer, ClashRenamer, ClashTolerance, ContactInfo and ClashDashboard command IDs match XAML; API=$($reference.Version), Clash=$($clashReference.Version)"
+    Write-Output "PASS metadata registration: $($type.FullName) derives from CommandHandlerPlugin; SearchSetCreater, ClashMatrix, ClashApprover (Status Updater), ClashStatusImport, ClashColorizer, ClashRenamer, ClashTolerance, ContactInfo and ClashDashboard command IDs match XAML; API=$($reference.Version), Clash=$($clashReference.Version)"
     Write-Output 'Host discovery, icon rendering and native searching are NOT verified by this check.'
 } finally { [AppDomain]::CurrentDomain.remove_ReflectionOnlyAssemblyResolve($resolve) }

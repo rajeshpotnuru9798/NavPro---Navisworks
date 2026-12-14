@@ -25,6 +25,9 @@ internal static class ToleranceTests
         var group = new GroupItem(); group.Children.Add(b); data.Tests.Add(a); data.Tests.Add(group); data.Tests.Add(c);
         a.Children.Add(new SavedItem { DisplayName = "Existing result" });
         var service = new ClashToleranceService(doc);
+        CheckWorkbook(service);
+        CheckDisplayUnits();
+        Autodesk.Navisworks.Api.Application.ActiveDocument = doc;
         Check(service.ReadTests().Count == 3, "discovers grouped tests without counting results");
         var selected = service.ReadTests().Take(2).ToList();
         Check(service.RunTests(selected.Take(1)) == 1 && data.RunCount == 1 && data.RunNames.Single() == selected[0].Name,
@@ -67,7 +70,14 @@ internal static class ToleranceTests
             var grid = Field<DataGridView>(form, "grid"); var apply = Field<Button>(form, "apply");
             var rerun = Field<Button>(form, "rerun");
             Check(rerun.Text == "Re-Run Clashes" && rerun.Enabled, "shows rerun action for checked tests");
+            Field<TextBox>(form,"testFilter").Text="NavProQA";
             form.ShowInTaskbar = false; form.StartPosition = FormStartPosition.Manual; form.Location = new Point(-20000, -20000); form.Show();
+            System.Windows.Forms.Application.DoEvents();
+            Check(Field<TextBox>(form,"testFilter").Text=="" && grid.Rows.Cast<DataGridViewRow>().All(r=>r.Visible), "opening recovers from a filter hiding every loaded test");
+            var filter = Field<TextBox>(form, "testFilter"); filter.Text = "NavProQA";
+            Check(!grid.Rows.Cast<DataGridViewRow>().Any(r=>r.Visible) && Field<Label>(form,"status").Text.Contains("No matches"), "zero-match filter explains hidden tests");
+            Descendants(form).OfType<Button>().Single(button=>button.Text=="Clear filter").PerformClick();
+            Check(grid.Rows.Cast<DataGridViewRow>().All(r=>r.Visible), "Clear filter restores loaded tests");
             preview.PerformClick(); Check(apply.Enabled && grid.Rows[0].Cells[8].Value.ToString() == "Update", "dialog previews checked batch");
             Field<ComboBox>(form, "type").SelectedIndex = 2; Check(!apply.Enabled, "type change invalidates preview");
             preview.PerformClick(); grid.Rows[0].Cells[0].Value = false; Check(!apply.Enabled, "test selection invalidates preview");
@@ -75,6 +85,83 @@ internal static class ToleranceTests
             preview.PerformClick(); Check(!apply.Enabled && Field<Label>(form, "status").Text.Contains("Select at least one"), "empty selection has actionable feedback");
             Descendants(form).OfType<Button>().Single(button => button.Text == "Close").PerformClick(); Check(form.IsDisposed, "Close button closes modeless window");
         }
+    }
+    private static void CheckWorkbook(ClashToleranceService service)
+    {
+        string path=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".xlsx");
+        var items=service.ReadTests().Take(2).ToList();
+        try
+        {
+            ClashToleranceWorkbook.Write(path,items);
+            Check(ClashToleranceWorkbook.Read(path,service.ReadTests()).All(p=>!p.Changed),"Excel roundtrip preserves original tolerances and mixed types");
+            EditWorkbook(path,"F2","0.035"); EditWorkbook(path,"F3","0.055");
+            var plan=ClashToleranceWorkbook.Read(path,service.ReadTests());
+            Check(Math.Abs(plan[0].Tolerance-.035)<1e-12 && Math.Abs(plan[1].Tolerance-.055)<1e-12 && plan[1].Type==items[1].Type,"Excel stages individual unit-converted values and preserves types");
+            using(var form=new ClashToleranceDialog(service,Units.Meters))
+            {
+                form.StageWorkbook(path);
+                Check(Field<Button>(form,"apply").Enabled && Field<DataGridView>(form,"grid").Rows.Cast<DataGridViewRow>().Count(r=>Convert.ToBoolean(r.Cells[0].Value))==2,"Excel import stages only workbook tests without applying");
+            }
+            EditWorkbook(path,"F2","-1"); Reject(()=>ClashToleranceWorkbook.Read(path,service.ReadTests()),"Excel rejects negative values before native writes");
+            EditWorkbook(path,"F2","NaN"); Reject(()=>ClashToleranceWorkbook.Read(path,service.ReadTests()),"Excel rejects nonfinite values");
+            EditWorkbook(path,"F2","0.035"); EditWorkbook(path,"G2","invalid"); Reject(()=>ClashToleranceWorkbook.Read(path,service.ReadTests()),"Excel rejects invalid units");
+            ClashToleranceWorkbook.Write(path,items); EditWorkbook(path,"A3",items[0].Id); Reject(()=>ClashToleranceWorkbook.Read(path,service.ReadTests()),"Excel rejects duplicate test IDs");
+            ClashToleranceWorkbook.Write(path,items); EditWorkbook(path,"D2","999"); Reject(()=>ClashToleranceWorkbook.Read(path,service.ReadTests()),"Excel rejects edited or stale baseline");
+            ClashToleranceWorkbook.Write(path,items); EditWorkbook(path,"F2","35",true); Reject(()=>ClashToleranceWorkbook.Read(path,service.ReadTests()),"Excel rejects formulas instead of trusting cached results");
+        }
+        finally {if(File.Exists(path))File.Delete(path);}
+    }
+    private static void EditWorkbook(string path,string address,string value,bool formula=false)
+    {
+        using(var stream=File.Open(path,FileMode.Open,FileAccess.ReadWrite))
+        using(var zip=new System.IO.Compression.ZipArchive(stream,System.IO.Compression.ZipArchiveMode.Update))
+        {
+            var entry=zip.GetEntry("xl/worksheets/sheet1.xml"); System.Xml.Linq.XDocument xml;
+            using(var read=entry.Open())xml=System.Xml.Linq.XDocument.Load(read);
+            System.Xml.Linq.XNamespace ns="http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+            var cell=xml.Descendants(ns+"c").Single(c=>(string)c.Attribute("r")==address); cell.RemoveNodes(); cell.Attribute("t")?.Remove();
+            if(formula)cell.Add(new System.Xml.Linq.XElement(ns+"f","1+34"));
+            cell.Add(new System.Xml.Linq.XElement(ns+"v",value));
+            entry.Delete(); using(var write=zip.CreateEntry("xl/worksheets/sheet1.xml").Open())xml.Save(write);
+        }
+    }
+    private static void CheckDisplayUnits()
+    {
+        var doc=new Document { Units=Units.Feet };
+        Autodesk.Navisworks.Api.Application.ActiveDocument=doc;
+        var data=((DocumentClash)doc.Clash).TestsData;
+        var test=new ClashTest { DisplayName="Feet model",Tolerance=1,TestType=ClashTestType.Clearance,MergeComposites=true };
+        data.Tests.Add(test); var service=new ClashToleranceService(doc);
+        string path=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".xlsx");
+        try
+        {
+            ClashToleranceWorkbook.Write(path,service.ReadTests());
+            var cells=ApprovedRuleTable.ReadWorkbook(path)[1];
+            Check(cells[3]=="0.3048" && cells[5]=="0.3048" && cells[6]=="Meters","Excel baseline and editable value use Meters for a Feet document");
+            Check(!ClashToleranceWorkbook.Read(path,service.ReadTests()).Single().Changed,"Meters workbook roundtrip preserves native Feet bit pattern");
+            EditWorkbook(path,"G2","Millimeters");
+            Reject(()=>ClashToleranceWorkbook.Read(path,service.ReadTests()),"Excel rejects non-Meters units");
+            ClashToleranceWorkbook.Write(path,service.ReadTests()); EditWorkbook(path,"F2","0.5");
+            using(var form=new ClashToleranceDialog(service,Units.Feet))
+            {
+                var combo=Field<ComboBox>(form,"units");var grid=Field<DataGridView>(form,"grid");
+                Check((Units)combo.SelectedItem==Units.Meters && (string)grid.Rows[0].Cells[3].Value=="0.3048 Meters","Feet document defaults to Meters in current column");
+                form.StageWorkbook(path); var imported=Field<System.Collections.Generic.List<ClashToleranceChange>>(form,"plan");
+                Check((string)grid.Rows[0].Cells[5].Value=="0.5 Meters","import preview displays Meters rather than native Feet");
+                combo.SelectedItem=Units.Millimeters;
+                Check((string)grid.Rows[0].Cells[3].Value=="304.8 Millimeters" && (string)grid.Rows[0].Cells[5].Value=="500 Millimeters","unit selector converts both review columns to Millimeters");
+                Check(Field<Button>(form,"apply").Enabled && ReferenceEquals(imported,Field<System.Collections.Generic.List<ClashToleranceChange>>(form,"plan")) && Math.Abs((double)Field<NumericUpDown>(form,"tolerance").Value-304.8)<1e-8,"display conversion preserves staged plan and physical input");
+                combo.SelectedItem=Units.Inches;
+                Check((string)grid.Rows[0].Cells[3].Value=="12 Inches" && ((string)grid.Rows[0].Cells[5].Value).EndsWith(" Inches"),"both review columns convert to Inches");
+                Check(Math.Abs(double.Parse(((string)grid.Rows[0].Cells[5].Value).Split(' ')[0],System.Globalization.CultureInfo.CurrentCulture)-.5/.0254)<1e-6 && data.EditCount==0,"Inches preview has correct magnitude without native writes");
+                ClashToleranceWorkbook.Write(path,service.ReadTests());
+                Check(ApprovedRuleTable.ReadWorkbook(path)[1][6]=="Meters","Excel remains Meters while UI displays Inches");
+                Check(service.Apply(imported)==1 && Math.Abs(test.Tolerance-.5/.3048)<1e-12 && test.MergeComposites && test.TestType==ClashTestType.Clearance,"import applies Meters as native Feet without changing type or composite");
+            }
+            using(var reopened=new ClashToleranceDialog(service,Units.Feet))
+                Check((Units)Field<ComboBox>(reopened,"units").SelectedItem==Units.Meters,"each new window resets display units to Meters");
+        }
+        finally {if(File.Exists(path))File.Delete(path);}
     }
     private static T Field<T>(object value, string name) => (T)value.GetType().GetField(name, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(value);
     private static void RenderDialog()

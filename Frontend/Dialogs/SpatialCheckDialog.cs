@@ -90,7 +90,7 @@ namespace NavPro.Frontend.Dialogs
             var field = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = new Padding(0, 0, 8, 0) };
             AddLabel(field, text); field.Controls.Add(input); parent.Controls.Add(field);
         }
-        private static Button AddButton(Control parent, string text, System.Action action) { var button = new Button { Text = text, AutoSize = true }; button.Click += (s, e) => action(); parent.Controls.Add(button); return button; }
+        private static Button AddButton(Control parent, string text, System.Action action) { var button = new NavPro.Frontend.Ui.ActionButton { Text = text, AutoSize = true }; button.Click += (s, e) => action(); parent.Controls.Add(button); return button; }
         private void Guard(System.Action action) { try { action(); } catch (Exception ex) { status.Text = ex.Message; MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning); } }
         private void InvalidatePreview()
         {

@@ -36,6 +36,8 @@ namespace NavPro.Backend.Services
                 ExportedAt = DateTime.Now.ToString("dd MMM yyyy HH:mm", CultureInfo.InvariantCulture), ExportedAtIso = DateTimeOffset.Now.ToString("o", CultureInfo.InvariantCulture), DisplayUnits = options.DisplayUnits,
                 SourceUnits = document.Units.ToString(), Statuses = StatusNames
             };
+            var zones = string.IsNullOrWhiteSpace(document.FileName) ? new List<DefinedZone>() : ZoneRepository.Read(document).Zones;
+            snapshot.ZoneNames = zones.Select(z => z.Name).ToList();
             foreach (Model model in document.Models)
             {
                 CheckHost();
@@ -80,6 +82,7 @@ namespace NavPro.Backend.Services
     #endif
                             CreatedAt = result.CreatedTime.HasValue ? result.CreatedTime.Value.ToString("dd MMM yyyy HH:mm", CultureInfo.InvariantCulture) : "", ApprovedAt = result.ApprovedTime.HasValue ? result.ApprovedTime.Value.ToString("dd MMM yyyy HH:mm", CultureInfo.InvariantCulture) : ""
                         };
+                        row.ZoneNames = DefinedZone.Match(zones, center.X, center.Y, center.Z);
                         if (options.IncludeImages)
                         {
                             row.ImageData = imageCapture.Capture(() => { CheckHost(); return testsData.TestsImageForResult(result, ImageGenerationStyle.ScenePlusOverlay, 420, 240); }, out string imageNote);

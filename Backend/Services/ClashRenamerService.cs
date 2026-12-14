@@ -38,6 +38,7 @@ namespace NavPro.Backend.Services
                 throw new InvalidOperationException("Every selected clash test needs a non-empty name.");
             if (updates.Select(item => item.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count() != updates.Count)
                 throw new InvalidOperationException("The update list contains a clash test more than once.");
+            foreach(var item in updates) NavPro.Backend.Core.ClashNamePolicy.Validate(item.NewName);
 
             var current = Flatten(GetClash().TestsData.Tests).OfType<ClashTest>().ToList();
             var byId = current.ToDictionary(test => test.Guid.ToString("D"), StringComparer.OrdinalIgnoreCase);

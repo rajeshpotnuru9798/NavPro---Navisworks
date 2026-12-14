@@ -43,7 +43,11 @@ namespace NavPro.Backend.Services
         {
             guard.Check();
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var pending = new Stack<SavedItem>(document.SelectionSets.Value);
+            // Enumerate Autodesk's native-backed collection directly. Stack(IEnumerable)
+            // may optimize ICollection inputs via CopyTo, whose reported count can be
+            // inconsistent with the native collection and raise an arrayIndex error.
+            var pending = new Stack<SavedItem>();
+            foreach (var root in document.SelectionSets.Value) pending.Push(root);
             while (pending.Count > 0)
             {
                 var item = pending.Pop(); names.Add(item.DisplayName);

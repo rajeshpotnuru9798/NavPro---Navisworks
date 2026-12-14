@@ -30,8 +30,8 @@ namespace NavPro.Frontend.Dialogs
         private readonly CheckBox caseSensitive = new CheckBox { Text = "Case sensitive", AutoSize = true };
         private readonly CheckBox pin = new CheckBox { Text = "Pin window", AutoSize = true, ForeColor = Color.White, BackColor = Color.FromArgb(20, 39, 58), FlatStyle = FlatStyle.Flat };
         private readonly Label status = new Label { AutoSize = true, Dock = DockStyle.Fill, ForeColor = Color.FromArgb(0, 105, 125) };
-        private readonly Button apply = new Button { Text = "Apply selected names", AutoSize = true, Enabled = false, BackColor = Color.FromArgb(0, 112, 135), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-        private readonly Button refresh = new Button { Text = "Refresh tests", AutoSize = true };
+        private readonly Button apply = new NavPro.Frontend.Ui.ActionButton { Text = "Apply selected names", AutoSize = true, Enabled = false, BackColor = Color.FromArgb(0, 112, 135), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+        private readonly Button refresh = new NavPro.Frontend.Ui.ActionButton { Text = "Refresh tests", AutoSize = true };
 
         public ClashRenamerDialog(Document document) : this(new ClashRenamerService(document ?? throw new ArgumentNullException(nameof(document)))) { }
         internal ClashRenamerDialog(IClashRenamerService service)
@@ -56,31 +56,39 @@ namespace NavPro.Frontend.Dialogs
         {
             var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 6, Padding = new Padding(12) };
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 104));
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 82));
             root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 110));
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
             var header = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(20, 39, 58), Padding = new Padding(18) };
-            header.Controls.Add(new Label { Text = "Renamer", Font = new Font("Segoe UI Semibold", 22F), ForeColor = Color.White, AutoSize = true, Location = new Point(16, 10) });
-            header.Controls.Add(new Label { Text = "Find and replace text across clash test names, edit proposed names, or add a prefix to checked tests.", Font = new Font("Segoe UI", 10F), ForeColor = Color.FromArgb(220, 231, 240), AutoSize = true, Location = new Point(18, 54) });
-            pin.Location = new Point(18, 77); header.Controls.Add(pin); root.Controls.Add(header, 0, 0);
+            header.Controls.Add(new Label { Text = "Renamer", Font = new Font("Segoe UI Semibold", 20F), ForeColor = Color.White, AutoSize = true, Location = new Point(16, 6) });
+            header.Controls.Add(new Label { Text = "Find, replace, and review proposed clash test names.", Font = new Font("Segoe UI", 10F), ForeColor = Color.FromArgb(220, 231, 240), AutoSize = true, Location = new Point(18, 45) });
+            pin.Anchor = AnchorStyles.Top | AnchorStyles.Right; pin.Location = new Point(680, 12);
+            header.Resize += (s, e) => pin.Left = Math.Max(18, header.ClientSize.Width - pin.Width - 18);
+            header.Controls.Add(pin); root.Controls.Add(header, 0, 0);
 
             var tools = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 6, RowCount = 3, Padding = new Padding(8), BackColor = Color.White };
             tools.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize)); tools.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45));
             tools.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize)); tools.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             tools.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55)); tools.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             tools.Controls.Add(new Label { Text = "Find", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0); tools.Controls.Add(findText, 1, 0);
-            var next = new Button { Text = "Find next", AutoSize = true }; next.Click += (s, e) => FindMatch(1); tools.Controls.Add(next, 2, 0);
-            var previous = new Button { Text = "Find previous", AutoSize = true }; previous.Click += (s, e) => FindMatch(-1); tools.Controls.Add(previous, 3, 0);
-            tools.Controls.Add(caseSensitive, 4, 0); tools.Controls.Add(refresh, 5, 0);
+            var next = new NavPro.Frontend.Ui.ActionButton { Text = "Find next", AutoSize = true }; next.Click += (s, e) => FindMatch(1); tools.Controls.Add(next, 2, 0);
+            var previous = new NavPro.Frontend.Ui.ActionButton { Text = "Find previous", AutoSize = true }; previous.Click += (s, e) => FindMatch(-1); tools.Controls.Add(previous, 3, 0);
+            var workbookActions = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = true, Margin = Padding.Empty };
+            workbookActions.Controls.Add(caseSensitive);
+            var exportExcel = new NavPro.Frontend.Ui.ActionButton { Text = "Export Excel", AutoSize = true }; exportExcel.Click += (s,e)=>ExportExcel();
+            var importExcel = new NavPro.Frontend.Ui.ActionButton { Text = "Import Excel", AutoSize = true }; importExcel.Click += (s,e)=>ImportExcel();
+            var workbookButtons = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+            workbookButtons.Controls.Add(exportExcel); workbookButtons.Controls.Add(importExcel); workbookActions.Controls.Add(workbookButtons);
+            tools.Controls.Add(workbookActions, 4, 0); tools.Controls.Add(refresh, 5, 0);
             tools.Controls.Add(new Label { Text = "Replace with", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 1); tools.Controls.Add(replaceText, 1, 1);
-            var replace = new Button { Text = "Replace in checked", AutoSize = true }; replace.Click += (s, e) => ReplaceInChecked(); tools.Controls.Add(replace, 2, 1); tools.SetColumnSpan(replace, 2);
+            var replace = new NavPro.Frontend.Ui.ActionButton { Text = "Replace in checked", AutoSize = true }; replace.Click += (s, e) => ReplaceInChecked(); tools.Controls.Add(replace, 2, 1); tools.SetColumnSpan(replace, 2);
             tools.Controls.Add(new Label { Text = "Prefix", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 2); tools.Controls.Add(prefixText, 1, 2);
-            var addPrefix = new Button { Text = "Add prefix to checked", AutoSize = true }; addPrefix.Click += (s, e) => AddPrefix(); tools.Controls.Add(addPrefix, 2, 2); tools.SetColumnSpan(addPrefix, 2);
-            var selectAll = new Button { Text = "Select all", AutoSize = true }; selectAll.Click += (s, e) => SetSelected(true); tools.Controls.Add(selectAll, 4, 2);
-            var selectNone = new Button { Text = "Select none", AutoSize = true }; selectNone.Click += (s, e) => SetSelected(false); tools.Controls.Add(selectNone, 5, 2);
+            var addPrefix = new NavPro.Frontend.Ui.ActionButton { Text = "Add prefix to checked", AutoSize = true }; addPrefix.Click += (s, e) => AddPrefix(); tools.Controls.Add(addPrefix, 2, 2); tools.SetColumnSpan(addPrefix, 2);
+            var selectAll = new NavPro.Frontend.Ui.ActionButton { Text = "Select all", AutoSize = true }; selectAll.Click += (s, e) => SetSelected(true); tools.Controls.Add(selectAll, 4, 2);
+            var selectNone = new NavPro.Frontend.Ui.ActionButton { Text = "Select none", AutoSize = true }; selectNone.Click += (s, e) => SetSelected(false); tools.Controls.Add(selectNone, 5, 2);
             root.Controls.Add(tools, 0, 1);
 
             var patternArea = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 1, RowCount = 2 };
@@ -95,7 +103,7 @@ namespace NavPro.Frontend.Dialogs
                 var pair = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
                 pair.Controls.Add(new Label { Text = field.Item1, AutoSize = true, Padding = new Padding(3, 6, 2, 0) }); pair.Controls.Add(field.Item2); patternBar.Controls.Add(pair);
             }
-            var previewPattern = new Button { Text = "Preview pattern", AutoSize = true }; previewPattern.Click += (s, e) => PreviewPattern(); patternBar.Controls.Add(previewPattern);
+            var previewPattern = new NavPro.Frontend.Ui.ActionButton { Text = "Preview pattern", AutoSize = true }; previewPattern.Click += (s, e) => PreviewPattern(); patternBar.Controls.Add(previewPattern);
             patternArea.Controls.Add(patternBar, 0, 0);
             patternArea.Controls.Add(new Label { Text = "Fields: {name}, {prefix}, {n}, {priority}, {a}, {b}. Number checked rows in displayed order, using ORIGINAL names. Preview stages names only. Select a row to inspect highlighted changes below.", AutoSize = true, Dock = DockStyle.Fill, Padding = new Padding(3, 3, 3, 6) }, 0, 1);
             root.Controls.Add(patternArea, 0, 2);
@@ -114,7 +122,7 @@ namespace NavPro.Frontend.Dialogs
             var footer = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, Padding = new Padding(4, 8, 4, 0) };
             footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize)); footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             footer.Controls.Add(status, 0, 0); footer.Controls.Add(apply, 1, 0);
-            var close = new Button { Text = "Close", AutoSize = true }; close.Click += (s, e) => Close(); footer.Controls.Add(close, 2, 0); root.Controls.Add(footer, 0, 5);
+            var close = new NavPro.Frontend.Ui.ActionButton { Text = "Close", AutoSize = true }; close.Click += (s, e) => Close(); footer.Controls.Add(close, 2, 0); root.Controls.Add(footer, 0, 5);
             Controls.Add(root);
         }
 
@@ -149,6 +157,47 @@ namespace NavPro.Frontend.Dialogs
                 status.Text = "Found test " + (index + 1).ToString("N0") + " of " + grid.Rows.Count.ToString("N0") + "."; return;
             }
             status.Text = "No clash test name contains '" + query + "'.";
+        }
+        private void ExportExcel()
+        {
+            try
+            {
+                grid.EndEdit();
+                var rows=grid.Rows.Cast<DataGridViewRow>().Where(r=>Convert.ToBoolean(r.Cells["Selected"].Value??false))
+                    .Select(r=>new ClashRenameItem{Id=Convert.ToString(r.Cells["Id"].Value),CurrentName=Convert.ToString(r.Cells["CurrentName"].Value),NewName=Convert.ToString(r.Cells["NewName"].Value)}).ToList();
+                if(rows.Count==0)throw new InvalidOperationException("Check the tests to export first.");
+                var live=service.ReadTests().ToDictionary(i=>i.Id,StringComparer.OrdinalIgnoreCase);
+                if(rows.Any(i=>!live.TryGetValue(i.Id,out var item)||item.CurrentName!=i.CurrentName))throw new InvalidOperationException("Tests changed since loading. Refresh and review before exporting.");
+                using(var save=new SaveFileDialog{Filter="Excel workbook (*.xlsx)|*.xlsx",FileName="NavPro-Clash-Test-Names.xlsx"})
+                if(save.ShowDialog(this)==DialogResult.OK)
+                {ClashRenameWorkbook.Write(save.FileName,rows);status.Text="Exported "+rows.Count+" checked tests. Edit yellow New clash test name cells, save, then Import Excel.";}
+            }
+            catch(Exception ex){status.Text="Excel export: "+ex.Message;}
+        }
+        private void ImportExcel()
+        {
+            using(var open=new OpenFileDialog{Filter="Excel workbook (*.xlsx)|*.xlsx"})
+            if(open.ShowDialog(this)==DialogResult.OK)
+                try{StageWorkbook(open.FileName);}catch(Exception ex){status.Text="Excel import: "+ex.Message;}
+        }
+        internal void StageWorkbook(string path)
+        {
+            grid.EndEdit();
+            var current=service.ReadTests();var imported=ClashRenameWorkbook.Read(path,current).ToDictionary(i=>i.Id,StringComparer.OrdinalIgnoreCase);
+            var drafts=grid.Rows.Cast<DataGridViewRow>().ToDictionary(r=>Convert.ToString(r.Cells["Id"].Value),r=>new ClashRenameItem{CurrentName=Convert.ToString(r.Cells["CurrentName"].Value),NewName=Convert.ToString(r.Cells["NewName"].Value)},StringComparer.OrdinalIgnoreCase);
+            loading=true;
+            try
+            {
+                grid.Rows.Clear();
+                foreach(var item in current)
+                {
+                    bool use=imported.TryGetValue(item.Id,out var update);
+                    string name=use?update.NewName:drafts.TryGetValue(item.Id,out var draft)&&draft.CurrentName==item.CurrentName?draft.NewName:item.CurrentName;
+                    grid.Rows.Add(use,item.CurrentName,name,item.Id);
+                }
+            }
+            finally {loading=false;}
+            UpdateStatus(); status.Text="Excel imported "+imported.Count+" checked test(s). Review names and highlighted differences, then Apply selected names. Nothing applied yet.";
         }
 
         private void AddPrefix()

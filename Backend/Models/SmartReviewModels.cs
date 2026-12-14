@@ -18,6 +18,7 @@ namespace NavPro.Backend.Models
         public string TestId, TestName, Id, Name, Description, Status, TestType, ParentGroup;
         public string ItemA, ItemB, KeyA, KeyB, ModelA, ModelB, Units;
         public double X, Y, Z, Distance;
+        public List<string> DefinedZones = new List<string>();
         public Dictionary<string, string> PropertiesA { get; } = new Dictionary<string, string>(StringComparer.Ordinal);
         public Dictionary<string, string> PropertiesB { get; } = new Dictionary<string, string>(StringComparer.Ordinal);
         public string Identity => TestId + "/" + Id;
@@ -32,7 +33,7 @@ namespace NavPro.Backend.Models
         internal string Signature;
     }
 
-    public enum ClashGroupingMode { SharedElementA, SharedElementB, ModelPair, PropertyA, PropertyB, SpatialGrid, DistanceCluster, Level, Zone }
+    public enum ClashGroupingMode { SharedElementA, SharedElementB, ModelPair, PropertyA, PropertyB, SpatialGrid, DistanceCluster, Level, Zone, DefinedZone }
     public sealed class ReviewGroup
     {
         public string TestId, TestName, Name;

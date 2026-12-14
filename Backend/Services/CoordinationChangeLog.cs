@@ -26,6 +26,13 @@ namespace NavPro.Backend.Services
         public string TimeUtc { get; set; }
         public Dictionary<string, string> Results { get; set; } = new Dictionary<string, string>();
     }
+    public sealed class CoordinationRevisionDifference
+    {
+        public string Change { get; set; }
+        public string ResultId { get; set; }
+        public string Before { get; set; }
+        public string After { get; set; }
+    }
     public sealed class CoordinationHistory
     {
         public List<CoordinationChange> Entries { get; set; } = new List<CoordinationChange>();
@@ -80,13 +87,36 @@ namespace NavPro.Backend.Services
         {
             var revisions = Load(document).Revisions;
             if (revisions.Count < 2) throw new InvalidOperationException("Capture at least two named revisions for this document path.");
-            var a = revisions[revisions.Count - 2]; var b = revisions[revisions.Count - 1];
-            var lines = new List<string> { a.Name + " → " + b.Name + " (result GUIDs; replacements appear as removed/added)" };
-            foreach (string id in a.Results.Keys.Union(b.Results.Keys).OrderBy(v => v))
+            return FormatComparison(revisions[revisions.Count - 2], revisions[revisions.Count - 1]);
+        }
+        public static List<CoordinationRevision> ReadRevisions(object document)
+        {
+            if (document == null) return new List<CoordinationRevision>();
+            return Load(document).Revisions.OrderBy(r => r.TimeUtc, StringComparer.Ordinal).ToList();
+        }
+        public static List<CoordinationRevisionDifference> Compare(CoordinationRevision baseline, CoordinationRevision current)
+        {
+            if (baseline == null || current == null) throw new ArgumentNullException(baseline == null ? nameof(baseline) : nameof(current));
+            var beforeResults = baseline.Results ?? new Dictionary<string, string>();
+            var afterResults = current.Results ?? new Dictionary<string, string>();
+            var differences = new List<CoordinationRevisionDifference>();
+            foreach (string id in beforeResults.Keys.Union(afterResults.Keys).OrderBy(v => v, StringComparer.Ordinal))
             {
-                bool old = a.Results.TryGetValue(id, out var before), current = b.Results.TryGetValue(id, out var after);
-                if (!old) lines.Add("ADDED: " + after); else if (!current) lines.Add("REMOVED: " + before);
-                else if (before != after) lines.Add("CHANGED: " + before + " → " + after);
+                bool old = beforeResults.TryGetValue(id, out var before), exists = afterResults.TryGetValue(id, out var after);
+                if (!old) differences.Add(new CoordinationRevisionDifference { Change = "Added", ResultId = id, After = after });
+                else if (!exists) differences.Add(new CoordinationRevisionDifference { Change = "Removed", ResultId = id, Before = before });
+                else if (before != after) differences.Add(new CoordinationRevisionDifference { Change = "Changed", ResultId = id, Before = before, After = after });
+            }
+            return differences;
+        }
+        private static string FormatComparison(CoordinationRevision baseline, CoordinationRevision current)
+        {
+            var lines = new List<string> { baseline.Name + " → " + current.Name + " (result GUIDs; replacements appear as removed/added)" };
+            foreach (var difference in Compare(baseline, current))
+            {
+                if (difference.Change == "Added") lines.Add("ADDED: " + difference.After);
+                else if (difference.Change == "Removed") lines.Add("REMOVED: " + difference.Before);
+                else lines.Add("CHANGED: " + difference.Before + " → " + difference.After);
             }
             if (lines.Count == 1) lines.Add("No captured result-field differences.");
             return string.Join("\r\n", lines);

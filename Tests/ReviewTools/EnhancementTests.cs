@@ -51,6 +51,9 @@ internal static partial class Program
         CoordinationChangeLog.CaptureRevision(second, "R2", new Dictionary<string, string> { { "new", "Added" }, { "same", "After" } });
         string comparison = CoordinationChangeLog.CompareLatest(first);
         Check(comparison.Contains("REMOVED: Existing") && comparison.Contains("ADDED: Added") && comparison.Contains("CHANGED: Before → After"), "persisted revisions identify additions, removals and field changes");
+        var revisions = CoordinationChangeLog.ReadRevisions(first);
+        var differences = CoordinationChangeLog.Compare(revisions[0], revisions[1]);
+        Check(differences.Count == 3 && differences.Count(d => d.Change == "Added") == 1 && differences.Count(d => d.Change == "Removed") == 1 && differences.Count(d => d.Change == "Changed") == 1, "structured revision comparison returns user-facing change categories");
         Reject(() => CoordinationChangeLog.CaptureRevision(first, "R2", new Dictionary<string, string>()), "duplicate revision cannot overwrite history");
         var largeHistory = new CoordinationHistory();
         largeHistory.Revisions.Add(new CoordinationRevision { Name = "Large federation", Results = new Dictionary<string, string> { { "result", new string('x', 9000000) } } });

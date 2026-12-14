@@ -2,6 +2,51 @@
 
 This summarizes the recorded development history. Detailed technical checks, installation receipts and historical limitations remain in [VERIFICATION.md](VERIFICATION.md). Build/fixture success does not certify native host operations.
 
+## 1.0.48 — Review table and layout refresh (9 December 2026)
+
+Resizable review columns, alternating rows and editable-column cues; compact Clash Matrix, Renamer and Vertical Clearance headers; labeled Smart Review results.
+
+## 1.0.47 — Clash Matrix Excel proposed-name fix (26 November 2026)
+
+- Preview matrix retains staged Excel/manual names for matching source pairs instead of regenerating them.
+- Grid rows retain their source pair so sorting cannot send name edits, validation or tolerance display to another pair; rendering is guarded against stale edit events.
+- Import scrolls to proposed names, highlights custom/updated names, reports the changed count and warns when no different names were read. Import errors are shown explicitly and failed imports retain the previous preview.
+- Existing `.xlsx` format, source/profile validation and explicit create/run behavior remain in place.
+
+## 1.0.46 — Review Excel workflows and shared button presentation (26 November 2026)
+
+- SetCreator: Excel names in both property and filename previews, preserving typed criteria and existing sets.
+- AI Clash Description Assistant: validated Excel description drafts, manual-edit protection and explicit Apply in the footer.
+- Status Updater / Import Clash Status: shared GUID-based Excel export/import and stale-source validation; status workbooks support up to 100,000 rows within file-size limits.
+- Shared dialog buttons: short hover/press transitions, action glyphs when space permits, focus and disabled states, no idle animation loop or artificial processing delays. Neutral grid headers; Colorizer and Dashboard setup adopt the shared theme.
+- See [Excel workflows](Docs/Review-Excel-Workflows.md), [button design](Docs/Button-Interaction-Design.md) and verification record for measured performance and native acceptance limits.
+
+## 1.0.45 — Excel name workflows (26 November 2026)
+
+- Renamer: Export Excel / Import Excel beside Case sensitive; export checked proposed names and stage validated edits by native test ID.
+- Clash Matrix: Excel actions between Preview matrix and Create previewed tests; edit eligible proposed names while preserving A/B sources and all clash settings.
+- Reject formulas, stale or edited baselines, duplicate/unknown IDs, invalid names and name conflicts. Imports perform no native mutations.
+- Shared bounded Open XML packaging/reading; retains Meters-only Tolerance Updater contract. See [workflow](Docs/Clash-Names-Excel.md).
+
+## 1.0.44 — Consistent tolerance units (25 November 2026)
+
+- Tolerance Updater defaults to Meters on every opening; Meters, Millimeters and Inches convert both current/proposed columns and the input value.
+- Display changes preserve imported/bulk previews without native writes.
+- Excel baseline and editable tolerances always use Meters, independent of display/document units. Only the new tolerance is editable; non-Meters and older-format workbooks require a fresh export.
+
+## 1.0.43 — Tolerance Excel workflow (25 November 2026)
+
+- Export checked tests to XLSX; edit individual tolerances/units and import a validated tolerance-only preview by stable test ID.
+- Reject stale baselines, duplicate IDs, formulas, invalid units and invalid values before applying native updates.
+- Recover from saved filters hiding every test; add Clear filter and visible/checked/hidden counts.
+- See [Excel workflow](Docs/Tolerance-Excel.md). Native host acceptance remains pending.
+
+## 1.0.42 — Dashboard filter order (24 November 2026)
+
+- Moved Clash Status immediately below Priority in the dashboard sidebar, before Discipline-A and Discipline-B.
+- Retained existing filter identifiers and behavior. The user approved the interactive preview before production changes.
+- Newly exported dashboards use this order; existing standalone HTML reports retain their original layout.
+
 ## 1.0.41 — Approved ribbon graphics (24 November 2026)
 
 - Applied approved CivilPro-inspired engineering icons to all 17 tools plus the Smart Review menu.

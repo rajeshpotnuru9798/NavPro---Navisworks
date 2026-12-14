@@ -12,7 +12,12 @@ namespace NavPro.Backend.Models
 
     public sealed class ClashStatusImportRecord
     {
+        public string TestId { get; set; }
+        public string ResultId { get; set; }
+        public string OriginalStatus { get; set; }
+        public string BaselineHash { get; set; }
         public int LineNumber { get; set; }
+        public string SourceFile { get; set; }
         public string TestName { get; set; }
         public string ClashName { get; set; }
         public string Status { get; set; }

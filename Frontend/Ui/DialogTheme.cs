@@ -46,9 +46,8 @@ namespace NavPro.Frontend.Ui
                 button.ForeColor = Color.White;
                 button.FlatAppearance.MouseOverBackColor = BrandDeep;
                 button.FlatAppearance.MouseDownBackColor = BrandDeep;
-                button.Font = new Font(button.Font, FontStyle.Bold);
-                System.Action refresh=()=>{button.BackColor=button.Enabled?Primary:Neutral;button.ForeColor=button.Enabled?Color.White:Ink;button.FlatAppearance.BorderSize=button.Enabled?0:1;button.FlatAppearance.BorderColor=Color.FromArgb(165,165,165);};
-                button.EnabledChanged+=(_,__)=>refresh();refresh();
+                if (!button.Font.Bold) button.Font = new Font(button.Font, FontStyle.Bold);
+                ButtonPresentation.Attach(button, true);
             }
         }
 
@@ -73,13 +72,15 @@ namespace NavPro.Frontend.Ui
                 if (button.ForeColor == Color.White && IsLegacyHeader(button.BackColor)) button.ForeColor = Color.White;
                 else button.ForeColor = Ink;
                 button.FlatAppearance.MouseOverBackColor = Selection;
+                button.FlatAppearance.MouseDownBackColor = Color.FromArgb(241,218,242);
                 button.Cursor = Cursors.Hand;
+                ButtonPresentation.Attach(button);
             }
             else if (control is DataGridView grid)
             {
                 grid.EnableHeadersVisualStyles = false;
-                grid.ColumnHeadersDefaultCellStyle.BackColor = Brand;
-                grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+                grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(241,238,243);
+                grid.ColumnHeadersDefaultCellStyle.ForeColor = Ink;
                 grid.ColumnHeadersDefaultCellStyle.Font=CreateFont(grid.Font.SizeInPoints,FontStyle.Bold);
                 grid.DefaultCellStyle.Font=grid.Font;
                 grid.DefaultCellStyle.ForeColor = Ink;
@@ -87,6 +88,21 @@ namespace NavPro.Frontend.Ui
                 grid.DefaultCellStyle.SelectionForeColor = Ink;
                 grid.BackgroundColor = Surface;
                 grid.GridColor = Neutral;
+                // Keep row identity, sorting and per-cell validation styling owned by each tool.
+                // These defaults do not enumerate or unshare rows in large clash registers.
+                grid.AllowUserToResizeColumns = true;
+                grid.ShowCellToolTips = true;
+                grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+                grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(251, 249, 251);
+                foreach (DataGridViewColumn column in grid.Columns)
+                {
+                    if (!grid.ReadOnly && !column.ReadOnly && column is DataGridViewTextBoxColumn)
+                    {
+                        column.DefaultCellStyle.BackColor = Color.FromArgb(253, 246, 253);
+                        if (string.IsNullOrEmpty(column.HeaderCell.ToolTipText))
+                            column.HeaderCell.ToolTipText = "Editable column";
+                    }
+                }
             }
             else if (control is TextBox || control is ComboBox || control is ListBox || control is CheckedListBox)
             {

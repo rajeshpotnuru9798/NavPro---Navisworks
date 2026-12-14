@@ -84,7 +84,7 @@ namespace NavPro.Backend.Services
         { session.CheckHost(); if(session.Revision!=revision) throw new InvalidOperationException("Model or source data changed. Reload selections and run a fresh review."); }
 #if NAVPRO_COM_GEOMETRY
         private static List<ModelItem> GeometryItems(IEnumerable<ModelItem> roots) => roots.SelectMany(r=>r.DescendantsAndSelf).Where(i=>i.HasGeometry).Distinct().ToList();
-        private static List<CoverTriangle> ReadMesh(ModelItem item,double scale)
+        internal static List<CoverTriangle> ReadMesh(ModelItem item,double scale)
         {
             var callback=new MeshCallback(scale);
             var path=ComApiBridge.ToInwOaPath(item);

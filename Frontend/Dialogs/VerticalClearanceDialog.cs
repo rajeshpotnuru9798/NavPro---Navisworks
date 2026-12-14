@@ -33,7 +33,7 @@ namespace NavPro.Frontend.Dialogs
         private long revision, resultRevision=-1;
         private string pipeSource="",surfaceSource="";
         private bool busy;
-        private readonly Button run=new Button{Text="Check vertical cover",AutoSize=true}, export=new Button{Text="Export results CSV",AutoSize=true};
+        private readonly Button run=new NavPro.Frontend.Ui.ActionButton{Text="Check vertical cover",AutoSize=true}, export=new NavPro.Frontend.Ui.ActionButton{Text="Export results CSV",AutoSize=true};
 
         public VerticalClearanceDialog(Document document) : this(document,false) { }
         internal VerticalClearanceDialog() : this(null,true) { }
@@ -43,10 +43,10 @@ namespace NavPro.Frontend.Dialogs
             Text="NavPro | Vertical Clearance Checker"; Size=new Size(1360,780); MinimumSize=new Size(1100,650); StartPosition=FormStartPosition.CenterParent; AutoScaleMode=AutoScaleMode.Dpi;
             var layout=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=5,Padding=new Padding(12)};
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
-            foreach(var style in new[]{new RowStyle(SizeType.Absolute,94),new RowStyle(SizeType.AutoSize),new RowStyle(SizeType.AutoSize),new RowStyle(SizeType.Percent,100),new RowStyle(SizeType.Absolute,64)}) layout.RowStyles.Add(style);
+            foreach(var style in new[]{new RowStyle(SizeType.Absolute,78),new RowStyle(SizeType.AutoSize),new RowStyle(SizeType.AutoSize),new RowStyle(SizeType.Percent,100),new RowStyle(SizeType.Absolute,64)}) layout.RowStyles.Add(style);
             var header=new Panel{Dock=DockStyle.Fill,BackColor=DialogTheme.Brand};
             header.Controls.Add(new Label{Text="Vertical Clearance Checker",AutoSize=true,Font=new Font("Segoe UI",20,FontStyle.Bold),ForeColor=Color.White,Location=new Point(12,10)});
-            header.Controls.Add(new Label{Text="Surface level − outer pipe top at the same X/Y. World +Z is vertical. Horizontal clearance is never tested.",AutoSize=true,ForeColor=Color.White,Location=new Point(14,55)}); layout.Controls.Add(header,0,0);
+            header.Controls.Add(new Label{Text="Surface level − outer pipe top at the same X/Y. World +Z is vertical. Horizontal clearance is never tested.",AutoSize=true,ForeColor=Color.White,Location=new Point(14,48)}); layout.Controls.Add(header,0,0);
             var sources=ResizableLayout.Split(SourcePanel("1. Complete pipe elements",pipeMode,pipeSet,pipeLabel,true),SourcePanel("2. Ground/top surface (single-valued TIN)",surfaceMode,surfaceSet,surfaceLabel,false),Orientation.Vertical,.5,"PipeSurfaceSourcesDivider");
             sources.Size=new Size(1280,142);sources.MinimumSize=new Size(0,142);sources.Panel1MinSize=sources.Panel2MinSize=350;layout.Controls.Add(sources,0,1);
             units.Items.AddRange(new object[]{Units.Meters,Units.Millimeters,Units.Feet,Units.Inches}); units.SelectedItem=Units.Meters;
@@ -58,9 +58,9 @@ namespace NavPro.Frontend.Dialogs
             var resultPanel=new TableLayoutPanel{Dock=DockStyle.Fill,RowCount=2,ColumnCount=1}; resultPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize)); resultPanel.RowStyles.Add(new RowStyle(SizeType.Percent,100));
             resultPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
             var tools=new FlowLayoutPanel{AutoSize=true,Dock=DockStyle.Fill}; tools.Controls.Add(new Label{Text="Filter results",AutoSize=true,Padding=new Padding(0,5,0,0)}); tools.Controls.Add(filter);
-            var refresh=new Button{Text="Refresh sources",AutoSize=true};refresh.Click+=(s,e)=>Safe(()=>{RefreshSets();pipes.Clear();surface.Clear();pipeLabel.Text="Reload pipes";surfaceLabel.Text="Reload surface";InvalidateResults("Sets/model choices refreshed. Reload review sources.");});tools.Controls.Add(refresh);
-            var close=new Button{Text="Close",AutoSize=true};close.Click+=(s,e)=>Close();tools.Controls.Add(close);CancelButton=close;
-            var show=new Button{Text="Select / zoom to pipe",AutoSize=true}; show.Click+=(s,e)=>Safe(()=>{CheckFresh();service.Show(Selected());});tools.Controls.Add(show);
+            var refresh=new NavPro.Frontend.Ui.ActionButton{Text="Refresh sources",AutoSize=true};refresh.Click+=(s,e)=>Safe(()=>{RefreshSets();pipes.Clear();surface.Clear();pipeLabel.Text="Reload pipes";surfaceLabel.Text="Reload surface";InvalidateResults("Sets/model choices refreshed. Reload review sources.");});tools.Controls.Add(refresh);
+            var close=new NavPro.Frontend.Ui.ActionButton{Text="Close",AutoSize=true};close.Click+=(s,e)=>Close();tools.Controls.Add(close);CancelButton=close;
+            var show=new NavPro.Frontend.Ui.ActionButton{Text="Select / zoom to pipe",AutoSize=true}; show.Click+=(s,e)=>Safe(()=>{CheckFresh();service.Show(Selected());});tools.Controls.Add(show);
             resultPanel.Controls.Add(tools,0,0); resultPanel.Controls.Add(grid,0,1);body.Panel1.Controls.Add(resultPanel);body.Panel2.Controls.Add(profile);layout.Controls.Add(body,0,3);
             layout.Controls.Add(status,0,4);Controls.Add(layout);
             foreach(var spec in new[]{new[]{"Pipe","Pipe"},new[]{"State","Result"},new[]{"Cover","Min cover"},new[]{"Required","Required"},new[]{"Shortfall","Shortfall"},new[]{"Surface","Surface Z"},new[]{"PipeTop","Pipe top Z"},new[]{"X","X"},new[]{"Y","Y"},new[]{"Coverage","Coverage %"},new[]{"Note","Review note"}})
@@ -81,7 +81,7 @@ namespace NavPro.Frontend.Dialogs
             panel.Controls.Add(new Label{Text=title,AutoSize=true,Font=new Font("Segoe UI",10,FontStyle.Bold)},0,0);
             var modeRow=new TableLayoutPanel{Dock=DockStyle.Top,AutoSize=true,ColumnCount=3,Margin=Padding.Empty};modeRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));modeRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));modeRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             mode.Items.AddRange(new object[]{"Sets","Standard","Compact"});mode.SelectedIndex=0;mode.Dock=DockStyle.Fill;mode.Name=side+"SourceMode";mode.AccessibleName=side+" selection view";
-            var selection=new Button{Text="Load current selection",AutoSize=true}; selection.Click+=(s,e)=>Safe(()=>LoadSource(service.CurrentSelection(),"Model selection",isPipe));
+            var selection=new NavPro.Frontend.Ui.ActionButton{Text="Load current selection",AutoSize=true}; selection.Click+=(s,e)=>Safe(()=>LoadSource(service.CurrentSelection(),"Model selection",isPipe));
             modeRow.Controls.Add(new Label{Text="Selection view",AutoSize=true,Padding=new Padding(0,5,0,0)},0,0);modeRow.Controls.Add(mode,1,0);modeRow.Controls.Add(selection,2,0);panel.Controls.Add(modeRow,0,1);
             var row=new TableLayoutPanel{Dock=DockStyle.Top,AutoSize=true,ColumnCount=2,Margin=Padding.Empty};row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));row.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             set.Dock=DockStyle.Fill;set.Name=side+"SourceChoice";set.AccessibleName=side+" set or model";set.IntegralHeight=false;set.DropDownHeight=300;
@@ -89,7 +89,7 @@ namespace NavPro.Frontend.Dialogs
             set.SelectedIndexChanged+=(s,e)=>sourceTip.SetToolTip(set,set.SelectedItem?.ToString()??"");
             sourceTip.SetToolTip(mode,"Sets: saved Selection/Search Sets. Standard: loaded model files. Compact: immediate model-tree child nodes (as in Clash Matrix).");
             mode.SelectedIndexChanged+=(s,e)=>Safe(()=>{if(service!=null)RefreshChoices(mode,set);if(isPipe){pipes.Clear();pipeLabel.Text="Reload pipes";}else{surface.Clear();surfaceLabel.Text="Reload surface";}InvalidateResults("Selection view changed. Load the chosen source and rerun.");});
-            var saved=new Button{Text="Load source",AutoSize=true};saved.Click+=(s,e)=>Safe(()=>{var choice=set.SelectedItem as ClashSetChoice;LoadSource(service.FromChoice(choice),choice.Path,isPipe);});
+            var saved=new NavPro.Frontend.Ui.ActionButton{Text="Load source",AutoSize=true};saved.Click+=(s,e)=>Safe(()=>{var choice=set.SelectedItem as ClashSetChoice;LoadSource(service.FromChoice(choice),choice.Path,isPipe);});
             row.Controls.Add(set,0,0);row.Controls.Add(saved,1,0);panel.Controls.Add(row,0,2);
             label.AutoSize=false;label.AutoEllipsis=true;label.Dock=DockStyle.Fill;panel.Controls.Add(label,0,3);label.TextChanged+=(s,e)=>sourceTip.SetToolTip(label,label.Text);return panel;
         }

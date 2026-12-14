@@ -30,14 +30,86 @@ internal static partial class Program
         try
         {
             WindowPreferences.StorageRoot = Path.Combine(Path.GetTempPath(), "NavPro-ReviewTests-" + Guid.NewGuid().ToString("N"));
+            if(args.Contains("--button-perf")){ButtonPerformance(args);return 0;}
+            if(args.Contains("--matrix-workbooks")){ReviewPreferences.Root=Path.Combine(WindowPreferences.StorageRoot,"presets");RenameMatrixWorkbooks();Console.WriteLine("PASS "+checks+" workbook checks.");return 0;}
+            ButtonMotionChecks();
             if(args.Contains("--vertical-ui")){Ui(true);return 0;}
-            ReviewPreferences.Root = Path.Combine(WindowPreferences.StorageRoot, "presets"); VerticalCover(); DashboardImages(); Enhancements(); Geometry(); NativeAdapter(); SpatialChecks(); Ai().GetAwaiter().GetResult(); CsvAndJournal(); RenameAndPreferences(); Ui();
+            if(args.Contains("--matrix-ui")){Ui(false,true);return 0;}
+            ReviewPreferences.Root = Path.Combine(WindowPreferences.StorageRoot, "presets"); VerticalCover(); DashboardImages(); Enhancements(); Geometry(); NativeAdapter(); SpatialChecks(); Ai().GetAwaiter().GetResult(); CsvAndJournal(); RenameAndPreferences(); RenameMatrixWorkbooks(); FourExcelWorkflows(); Ui();
             Console.WriteLine("PASS " + checks + " Smart Review checks. API doubles and HTTP mocks only; no live Autodesk or provider calls."); return 0;
         }
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
     }
     private static void Geometry()
     {
+        var routeSurface = new[] { new CoverTriangle(new CoverPoint(0, 0, 0), new CoverPoint(10, 0, 10), new CoverPoint(0, 10, 0)), new CoverTriangle(new CoverPoint(10, 0, 10), new CoverPoint(10, 10, 10), new CoverPoint(0, 10, 0)) };
+        var surfaceRoute = NavRouteGeometry.Project(new[] { new CoverPoint(1, 1, 0), new CoverPoint(9, 9, 0) }, routeSurface, 2);
+        Near(surfaceRoute.First().Z, 3, "route begins at surface plus offset"); Near(surfaceRoute.Last().Z, 11, "route follows surface plus offset");
+        Reject(() => NavRouteGeometry.Project(new[] { new CoverPoint(1, 1, 0), new CoverPoint(20, 1, 0) }, routeSurface, 2), "route rejects missing surface coverage");
+        Check(!ClashPairPolicy.IncludePair("set/a", "set/a", false), "matrix excludes self pairs by default");
+        Check(ClashPairPolicy.IncludePair("set/a", "set/a", true), "matrix includes self pairs when selected");
+        Check(ClashPairPolicy.IncludePair("set/a", "set/b", false) && ClashPairPolicy.IncludePair("set/a", "set/b", true), "matrix retains different-set pairs in both modes");
+        var colorA = CoordinateSpotStore.NextColor(new int[0]);
+        var colorB = CoordinateSpotStore.NextColor(new[] { colorA });
+        Check(colorA != colorB && colorA != 0 && colorB != 0, "coordinate references receive distinct solid colors");
+        var polygon = new[] { new ZoneGeometry.Point(0, 0), new ZoneGeometry.Point(10, 0), new ZoneGeometry.Point(10, 10), new ZoneGeometry.Point(5, 5), new ZoneGeometry.Point(0, 10) };
+        ZoneGeometry.Validate(polygon);
+        Check(true, "valid concave zone boundary accepted");
+        Action<ZoneGeometry.Point[], string> invalidZone = (points, message) => { bool rejected = false; try { ZoneGeometry.Validate(points); } catch (ArgumentException) { rejected = true; } Check(rejected, message); };
+        invalidZone(new[] { new ZoneGeometry.Point(0, 0), new ZoneGeometry.Point(1, 1), new ZoneGeometry.Point(0, 2), new ZoneGeometry.Point(2, 0) }, "self-crossing zone rejected");
+        invalidZone(new[] { new ZoneGeometry.Point(0, 0), new ZoneGeometry.Point(1, 0), new ZoneGeometry.Point(0, 0) }, "duplicate zone vertex rejected");
+        invalidZone(new[] { new ZoneGeometry.Point(0, 0), new ZoneGeometry.Point(1, 0), new ZoneGeometry.Point(2, 0) }, "zero-area zone rejected");
+        Check(ZoneGeometry.Contains(polygon, 2, 2), "zone classifies a point inside a concave polygon");
+        Check(!ZoneGeometry.Contains(polygon, 5, 8), "zone excludes a point in a concave cutout");
+        Check(ZoneGeometry.Contains(polygon, 5, 0), "zone includes points on its boundary");
+        var zone = new DefinedZone { Name = "Zone A", MinimumZ = 0, MaximumZ = 10, Vertices = polygon.ToList() };
+        zone.Validate();
+        Check(zone.Contains(2, 2, 0) && zone.Contains(2, 2, 10), "zone includes elevation limits");
+        Check(!zone.Contains(2, 2, 11), "zone excludes clashes outside elevation limits");
+        var secondZone = new DefinedZone { Name = "Zone B", MinimumZ = 0, MaximumZ = 10, Vertices = polygon.ToList() };
+        Check(DefinedZone.Match(new[] { zone, secondZone }, 2, 2, 5).Count == 2, "overlapping zones retain both matches");
+        Check(ZoneGeometry.Overlaps(polygon, polygon), "overlapping zone boundaries detected");
+        var serializer = new System.Web.Script.Serialization.JavaScriptSerializer();
+        var restored = serializer.Deserialize<ZoneStore>(serializer.Serialize(new ZoneStore { Units = "Meters", Zones = new List<DefinedZone> { zone } }));
+        restored.Zones[0].Validate();
+        Check(restored.Zones[0].Contains(2, 2, 5), "zone coordinates survive JSON persistence");
+        var zoneDocument = new Document { FileName = Path.Combine(Path.GetTempPath(), "zone-" + Guid.NewGuid().ToString("N") + ".nwf") };
+        ZoneRepository.Add(zoneDocument, zone);
+        ZoneRepository.Add(zoneDocument, secondZone);
+        var savedZones = ZoneRepository.Read(zoneDocument).Zones;
+        Check(savedZones.Count == 2 && savedZones[0].ColorRgb != savedZones[1].ColorRgb, "saved zones receive distinct persistent colors");
+        Check(savedZones[0].ColorRgb == 0xFF3030 && savedZones[1].ColorRgb == 0x00C851, "first zone colors are contrasting solid red and green");
+        int remainingColor = savedZones[1].ColorRgb;
+        ZoneRepository.Delete(zoneDocument, "Zone A");
+        savedZones = ZoneRepository.Read(zoneDocument).Zones;
+        Check(savedZones.Count == 1 && savedZones[0].Name == "Zone B" && savedZones[0].ColorRgb == remainingColor, "deletion preserves other zones and their colors");
+        ZoneRepository.RestoreLast(zoneDocument);
+        Check(ZoneRepository.Read(zoneDocument).Zones.Count == 2, "deleted zone restores with persisted geometry");
+        string zoneExport = Path.Combine(Path.GetTempPath(), "zones-" + Guid.NewGuid().ToString("N") + ".json");
+        ZoneRepository.Export(zoneDocument, zoneExport);
+        var otherDocument = new Document { FileName = Path.Combine(Path.GetTempPath(), "zone-import-" + Guid.NewGuid().ToString("N") + ".nwf") };
+        Check(ZoneRepository.Import(otherDocument, zoneExport) == 2 && ZoneRepository.Read(otherDocument).Zones.Count == 2, "zone export and import preserve definitions");
+        File.Delete(zoneExport);
+        var zoneSnapshot = new ReviewSnapshot();
+        zoneSnapshot.Clashes.Add(new ReviewClash { TestId = "t", Id = "1", Name = "one", DefinedZones = new List<string> { "Zone A" } });
+        zoneSnapshot.Clashes.Add(new ReviewClash { TestId = "t", Id = "2", Name = "two", DefinedZones = new List<string> { "Zone A" } });
+        zoneSnapshot.Clashes.Add(new ReviewClash { TestId = "t", Id = "3", Name = "overlap", DefinedZones = new List<string> { "Zone A", "Zone B" } });
+        var grouping = SmartGroupingPlanner.Build(zoneSnapshot, ClashGroupingMode.DefinedZone, null, 1, "Zone", false);
+        Check(grouping.GroupedResults == 2 && grouping.Skipped == 1 && !grouping.Groups[0].ResultIds.Contains("3"), "defined-zone grouping leaves overlap unchanged");
+        var selectedZoneGrouping = SmartGroupingPlanner.Build(zoneSnapshot, ClashGroupingMode.DefinedZone, "Zone B", 1, "Zone", false);
+        Check(selectedZoneGrouping.GroupedResults == 0, "zone filter does not group overlaps or clashes belonging to another zone");
+        selectedZoneGrouping = SmartGroupingPlanner.Build(zoneSnapshot, ClashGroupingMode.DefinedZone, "Zone A", 1, "Zone", false);
+        Check(selectedZoneGrouping.GroupedResults == 2 && !selectedZoneGrouping.Groups[0].ResultIds.Contains("3"), "zone filter groups selected zone and preserves ambiguous clashes");
+        zoneSnapshot.Clashes.Add(new ReviewClash { TestId = "t", Id = "4", Name = "four", DefinedZones = new List<string> { "Zone B" } });
+        zoneSnapshot.Clashes.Add(new ReviewClash { TestId = "t", Id = "5", Name = "five", DefinedZones = new List<string> { "Zone B" } });
+        selectedZoneGrouping = SmartGroupingPlanner.Build(zoneSnapshot, ClashGroupingMode.DefinedZone, "Zone B", 1, "Zone", false);
+        Check(selectedZoneGrouping.GroupedResults == 2 && selectedZoneGrouping.Groups[0].ResultIds.SequenceEqual(new[] { "4", "5" }), "specific zone excludes other zones even when both have enough clashes to group");
+        var sectionJson = ClashSectionGeometry.BoxJson(1, 2, 3, 4, 5, 9, 2, 1);
+        var sectionData = new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(sectionJson) as System.Collections.Generic.Dictionary<string, object>;
+        Check(sectionData != null && (bool)sectionData["Enabled"] && sectionJson.Contains("[[-1,0,2],[6,7,10]]"), "section box applies side and slab buffers in document units");
+        Reject(() => ClashSectionGeometry.BoxJson(0, 0, 0, 1, 1, 1, -1, 0), "section box rejects negative buffers");
+        Reject(() => ClashSectionGeometry.BoxJson(0, 0, 0, 0, 0, 0, 0, 0), "section box rejects zero volume");
+        Reject(() => ClashSectionGeometry.BoxJson(double.NaN, 0, 0, 1, 1, 1, 1, 1), "section box rejects non-finite bounds");
         var route = new Alignment { Name = "Eastbound", Units = "meter", MetersPerUnit = 1 };
         route.Segments.Add(HorizontalSegment.Line(new AlignmentPoint(1000, 2000), new AlignmentPoint(1100, 2000), 500));
         var location = route.Locate(1040, 1995, 50); Near(location.Station, 540, "line chainage includes nonzero start"); Near(location.Offset, 5, "right offset is positive");
@@ -171,12 +243,13 @@ internal static partial class Program
     }
     private static IEnumerable<Control> Descendants(Control parent)
     { foreach (Control child in parent.Controls) { yield return child; foreach (var next in Descendants(child)) yield return next; } }
-    private static void Ui(bool verticalOnly=false)
+    private static void Ui(bool verticalOnly=false,bool matrixOnly=false)
     {
         string folder = Path.GetFullPath("Tests/Artifacts/SmartReview"); Directory.CreateDirectory(folder);
         ResizableRegions();
-        var forms = verticalOnly ? new Form[]{new VerticalClearanceDialog()} : new Form[] { new SmartClashGrouperDialog((ClashReviewSession)null), new ChainageClashLocatorDialog((ClashReviewSession)null),
-            new ClashDescriptionDialog((ClashReviewSession)null), new SpatialCheckDialog((ClashReviewSession)null, false), new SpatialCheckDialog((ClashReviewSession)null, true), new CoordinationChangeLogDialog(new object()), new ClashRenamerDialog(new RenameDouble()), new ContactInfoDialog(),new VerticalClearanceDialog() };
+        var statusDoc=Fixture();
+        var forms = matrixOnly ? new Form[]{new ClashMatrixDialog(new Document())} : verticalOnly ? new Form[]{new VerticalClearanceDialog()} : new Form[] { new SmartClashGrouperDialog((ClashReviewSession)null), new ChainageClashLocatorDialog((ClashReviewSession)null),
+            new ClashDescriptionDialog((ClashReviewSession)null), new SpatialCheckDialog((ClashReviewSession)null, false), new SpatialCheckDialog((ClashReviewSession)null, true), new CoordinationChangeLogDialog(new object()), new ClashRenamerDialog(new RenameDouble()), new ClashMatrixDialog(new Document()), new ClashApproverDialog(statusDoc),new ClashStatusImportDialog(statusDoc),new ContactInfoDialog(),new VerticalClearanceDialog() };
         foreach (var form in forms)
         using (form)
         {
@@ -216,6 +289,7 @@ internal static partial class Program
             {
                 form.Size = size; form.PerformLayout();
                 foreach (var child in Descendants(form)) child.PerformLayout();
+                using (var bitmap = new Bitmap(form.Width, form.Height)) { form.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size)); bitmap.Save(Path.Combine(folder, form.GetType().Name + "-layout-" + size.Width + ".png")); }
                 foreach (var control in Descendants(form).Where(c => c.Visible && (c is Button || c is ComboBox || c is NumericUpDown || c is TextBox || c is CheckBox)))
                 {
                     var bounds = form.RectangleToClient(control.RectangleToScreen(control.ClientRectangle));
@@ -311,7 +385,7 @@ internal static partial class Program
             var split = Descendants(original).OfType<SplitContainer>().Single(); split.SplitterDistance = 300;
             WindowPreferences.Save(original);
         }
-        string file = Directory.GetFiles(WindowPreferences.StorageRoot, "*.json").Single();
+        string file = Path.Combine(WindowPreferences.StorageRoot, typeof(Form).FullName + ".PreferencesFixture.json");
         Check(!File.ReadAllText(file).Contains("DO-NOT-PERSIST"), "saved preferences never include credentials");
         using (var restored = make())
         {

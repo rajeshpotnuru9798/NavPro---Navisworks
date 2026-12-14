@@ -30,14 +30,16 @@ namespace NavPro.Frontend.Dialogs
         private readonly Label progressEta = new Label { AutoSize = true, Text = "No active operation", ForeColor = Color.FromArgb(202, 215, 229) };
         private readonly RoundedProgressIndicator progress = new RoundedProgressIndicator { Anchor = AnchorStyles.Right | AnchorStyles.Top };
         private readonly DataGridView grid = new DataGridView { Dock = DockStyle.Fill, ReadOnly = false, AllowUserToAddRows = false, AllowUserToDeleteRows = false, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None, ScrollBars = ScrollBars.Both, RowHeadersVisible = false, BackgroundColor = Color.White, BorderStyle = BorderStyle.None };
-        private readonly Button discover = new Button { Text = "1  Scan properties", AutoSize = true };
-        private readonly Button preview = new Button { Text = "2  Preview search sets", AutoSize = true, Enabled = false };
-        private readonly Button create = new Button { Text = "3  Create search sets", AutoSize = true, Enabled = false };
-        private readonly Button oneClickPreview = new Button { Text = "Preview File Name sets", AutoSize = true };
-        private readonly Button oneClickCreate = new Button { Text = "Create previewed sets", AutoSize = true, Enabled = false };
+        private readonly Button discover = new NavPro.Frontend.Ui.ActionButton { Text = "1  Scan properties", AutoSize = true };
+        private readonly Button preview = new NavPro.Frontend.Ui.ActionButton { Text = "2  Preview search sets", AutoSize = true, Enabled = false };
+        private readonly Button create = new NavPro.Frontend.Ui.ActionButton { Text = "3  Create search sets", AutoSize = true, Enabled = false };
+        private readonly Button oneClickPreview = new NavPro.Frontend.Ui.ActionButton { Text = "Preview File Name sets", AutoSize = true };
+        private readonly Button oneClickCreate = new NavPro.Frontend.Ui.ActionButton { Text = "Create previewed sets", AutoSize = true, Enabled = false };
+        private readonly Button exportExcel=new NavPro.Frontend.Ui.ActionButton{Text="Export Excel",AutoSize=true,Enabled=false},importExcel=new NavPro.Frontend.Ui.ActionButton{Text="Import Excel",AutoSize=true,Enabled=false};
+        private readonly Button exportFileExcel=new NavPro.Frontend.Ui.ActionButton{Text="Export Excel",AutoSize=true,Enabled=false},importFileExcel=new NavPro.Frontend.Ui.ActionButton{Text="Import Excel",AutoSize=true,Enabled=false};
         private readonly CheckedListBox oneClickModels = new CheckedListBox { Dock = DockStyle.Fill, CheckOnClick = true, IntegralHeight = false, Height = 92 };
         private readonly CheckBox pinWindow = new CheckBox { Text = "Pin window", AutoSize = true, ForeColor = Color.White, BackColor = Color.FromArgb(25, 42, 59), FlatStyle = FlatStyle.Flat };
-        private readonly Button cancel = new Button { Text = "Close", AutoSize = true };
+        private readonly Button cancel = new NavPro.Frontend.Ui.ActionButton { Text = "Close", AutoSize = true };
         private readonly Label oneClickProperty = new Label { AutoSize = true, ForeColor = Color.FromArgb(25, 42, 59), Font = new Font("Segoe UI Semibold", 10F) };
         private readonly Label oneClickSummary = new Label { AutoSize = true, ForeColor = Color.FromArgb(75, 91, 105) };
         private readonly DataGridView oneClickGrid = new DataGridView { Dock = DockStyle.Fill, ReadOnly = true, AllowUserToAddRows = false, AllowUserToDeleteRows = false, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None, ScrollBars = ScrollBars.Both, RowHeadersVisible = false, BackgroundColor = Color.White, BorderStyle = BorderStyle.None };
@@ -81,19 +83,21 @@ namespace NavPro.Frontend.Dialogs
             Size = new Size(1180, 820); MinimumSize = new Size(940, 700); StartPosition = FormStartPosition.CenterParent;
             BackColor = Color.FromArgb(241, 244, 248); MinimizeBox = false; MaximizeBox = true;
             var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(22), ColumnCount = 1, RowCount = 5 };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
             Controls.Add(layout);
             for (int i = 0; i < 5; i++) layout.RowStyles.Add(new RowStyle(i == 2 ? SizeType.Percent : SizeType.AutoSize, i == 2 ? 100 : 0));
-            var header = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, AutoSize = true, BackColor = Color.FromArgb(25, 42, 59), Padding = new Padding(16), Margin = new Padding(0, 0, 0, 8) };
+            var header = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, AutoSize = true, BackColor = Color.White, Padding = new Padding(16, 10, 16, 10), Margin = new Padding(0, 0, 0, 8) };
             header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58)); header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42));
-            var brand = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, BackColor = Color.FromArgb(25, 42, 59), Padding = new Padding(0, 8, 0, 0) };
+            var brand = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, BackColor = Color.White, Padding = new Padding(12, 2, 0, 0) };
+            brand.Paint += (sender, e) => { using (var accent = new SolidBrush(DialogTheme.Brand)) e.Graphics.FillRectangle(accent, 0, 4, 5, Math.Max(0, brand.Height - 8)); };
             brand.RowStyles.Add(new RowStyle(SizeType.AutoSize)); brand.RowStyles.Add(new RowStyle(SizeType.AutoSize)); brand.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            brand.Controls.Add(new Label { Text = "NavPro", Font = new Font("Segoe UI Semibold", 22F), ForeColor = Color.White, AutoSize = true, Dock = DockStyle.Fill }, 0, 0);
-            brand.Controls.Add(new Label { Text = "SetCreator  ·  Model property workflow", Font = new Font("Segoe UI", 10F), ForeColor = Color.FromArgb(198, 214, 226), AutoSize = true, Dock = DockStyle.Fill }, 0, 1);
+            brand.Controls.Add(new Label { Text = "SetCreator", Font = new Font("Segoe UI Semibold", 20F), ForeColor = DialogTheme.Ink, AutoSize = true, Dock = DockStyle.Fill }, 0, 0);
+            brand.Controls.Add(new Label { Text = "Review model properties and create search sets", Font = new Font("Segoe UI", 10F), ForeColor = DialogTheme.Ink, AutoSize = true, Dock = DockStyle.Fill }, 0, 1);
             brand.Controls.Add(pinWindow, 0, 2);
             pinWindow.Margin = new Padding(0, 6, 0, 0);
             var pinTip = new ToolTip();
             pinTip.SetToolTip(pinWindow, "Keep this modeless NavPro dialog above Navisworks while you work in the host window.");
-            var progressCard = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2, BackColor = Color.FromArgb(16, 37, 59), Padding = new Padding(12), Margin = new Padding(8, 0, 0, 0) };
+            var progressCard = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2, BackColor = Color.FromArgb(248, 246, 248), Padding = new Padding(12), Margin = new Padding(8, 0, 0, 0) };
             progressCard.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 76)); progressCard.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 24));
             progressCard.RowStyles.Add(new RowStyle(SizeType.Percent, 50)); progressCard.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
             progressCard.Controls.Add(progressStage, 0, 0);
@@ -119,28 +123,34 @@ namespace NavPro.Frontend.Dialogs
             var optionA = new TabPage("Option A — Property setup") { BackColor = Color.FromArgb(241, 244, 248), Padding = new Padding(12) };
             var optionB = new TabPage("Option B — Model file names") { BackColor = Color.FromArgb(241, 244, 248), Padding = new Padding(18) };
             tabs.TabPages.Add(optionA); tabs.TabPages.Add(optionB);
-            var optionALayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 7 };
-            for (int i = 0; i < 7; i++) optionALayout.RowStyles.Add(new RowStyle(i == 3 ? SizeType.Percent : SizeType.AutoSize, i == 3 ? 100 : 0));
+            var optionALayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 8 };
+            optionALayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
+            for (int i = 0; i < 8; i++) optionALayout.RowStyles.Add(new RowStyle(i == 4 ? SizeType.Percent : SizeType.AutoSize, i == 4 ? 100 : 0));
             optionALayout.Controls.Add(fields, 0, 0);
-            optionALayout.Controls.Add(chosen, 0, 1); optionALayout.Controls.Add(summary, 0, 2); optionALayout.Controls.Add(grid, 0, 3);
-            optionALayout.Controls.Add(status, 0, 4);
-            optionALayout.Controls.Add(new Label { AutoSize = true, Dock = DockStyle.Fill, ForeColor = Color.FromArgb(75, 91, 105), Padding = new Padding(0, 6, 0, 8), Text = "Counts include directly matching hierarchy items. Missing/blank values are excluded. Existing saved names are skipped. Save the NWF/NWD in Navisworks to retain new sets." }, 0, 5);
+            optionALayout.Controls.Add(chosen, 0, 1); optionALayout.Controls.Add(summary, 0, 2);
+            optionALayout.Controls.Add(new Label { Text = "Search set preview", AutoSize = true, Font = new Font("Segoe UI Semibold", 11F), Margin = new Padding(0, 8, 0, 5) }, 0, 3);
+            optionALayout.Controls.Add(grid, 0, 4); optionALayout.Controls.Add(status, 0, 5);
+            optionALayout.Controls.Add(new Label { AutoSize = true, Dock = DockStyle.Fill, ForeColor = Color.FromArgb(75, 91, 105), Padding = new Padding(0, 6, 0, 8), Text = "Counts include directly matching hierarchy items. Missing/blank values are excluded. Existing saved names are skipped. Save the NWF/NWD in Navisworks to retain new sets." }, 0, 6);
             var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = true, Padding = new Padding(0, 8, 0, 0) };
             actions.Controls.AddRange(new Control[] { discover, preview, create });
+            actions.Controls.Add(exportExcel);actions.Controls.Add(importExcel);
+            exportExcel.Click+=(s,e)=>ExportWorkbook(false);importExcel.Click+=(s,e)=>ImportWorkbook(false);
+            exportFileExcel.Click+=(s,e)=>ExportWorkbook(true);importFileExcel.Click+=(s,e)=>ImportWorkbook(true);
             actions.Controls.Add(new Label { Text = "Name: {value}, {n}", AutoSize = true }); actions.Controls.Add(namingPattern); actions.Controls.Add(presets);
             try { savedPresets = ReviewPreferences.Read<Dictionary<string, string[]>>("set-presets"); } catch (Exception ex) { status.Text = ex.Message; }
             presets.Items.AddRange(savedPresets.Keys.OrderBy(v => v).Cast<object>().ToArray());
-            var savePreset = new Button { Text = "Save preset", AutoSize = true }; actions.Controls.Add(savePreset);
+            var savePreset = new NavPro.Frontend.Ui.ActionButton { Text = "Save preset", AutoSize = true }; actions.Controls.Add(savePreset);
             savePreset.Click += (s, e) => { try { if (!(property.SelectedItem is PropertyOption p) || string.IsNullOrWhiteSpace(presets.Text)) throw new InvalidOperationException("Scan/select a property and enter a preset name."); savedPresets[presets.Text.Trim()] = new[] { p.Key.Category, p.Key.Property, namingPattern.Text }; ReviewPreferences.Write("set-presets", savedPresets); if (!presets.Items.Contains(presets.Text.Trim())) presets.Items.Add(presets.Text.Trim()); status.Text = "Property/naming preset saved."; } catch (Exception ex) { status.Text = ex.Message; } };
-            var loadPreset = new Button { Text = "Load preset", AutoSize = true }; actions.Controls.Add(loadPreset);
+            var loadPreset = new NavPro.Frontend.Ui.ActionButton { Text = "Load preset", AutoSize = true }; actions.Controls.Add(loadPreset);
             loadPreset.Click += (s, e) => { if (busy) return; if (!savedPresets.TryGetValue(presets.Text, out var saved) || saved.Length != 3) { status.Text = "Choose a saved preset."; return; } var p = discoveredProperties.FirstOrDefault(v => v.Key.Category == saved[0] && v.Key.Property == saved[1]); if (p == null) { status.Text = "Scan properties first; the preset property must exist in this model."; return; } category.SelectedItem = category.Items.Cast<CategoryOption>().First(c => c.InternalName == saved[0]); property.SelectedItem = p; namingPattern.Text = saved[2]; status.Text = "Preset loaded. Preview required."; };
             namingPattern.TextChanged += (s, e) => { if (!busy) RefreshNames(); };
-            var showMatches = new Button { Text = "Select matches / check overlaps", AutoSize = true }; actions.Controls.Add(showMatches);
+            var showMatches = new NavPro.Frontend.Ui.ActionButton { Text = "Select matches / check overlaps", AutoSize = true }; actions.Controls.Add(showMatches);
             showMatches.Click += (s, e) => { if (busy || result == null || grid.CurrentRow == null) return; try { int i = (int)grid.CurrentRow.Tag; status.Text = creator.PreviewMatches(result.Values[i]); MessageBox.Show(this, status.Text, "Matching objects and saved set overlaps"); } catch (Exception ex) { status.Text = "Match preview failed: " + ex.Message; } };
-            optionALayout.Controls.Add(actions, 0, 6);
+            optionALayout.Controls.Add(actions, 0, 7);
             optionA.Controls.Add(optionALayout);
 
             var optionBLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 6, Padding = new Padding(16), BackColor = Color.White };
+            optionBLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
             for (int i = 0; i < 6; i++) optionBLayout.RowStyles.Add(new RowStyle(i == 4 ? SizeType.Percent : SizeType.AutoSize, i == 4 ? 100 : 0));
             optionBLayout.Controls.Add(new Label { Text = "Model file-name setup", Font = new Font("Segoe UI Semibold", 16F), ForeColor = Color.FromArgb(25, 42, 59), AutoSize = true, Margin = new Padding(0, 0, 0, 8) }, 0, 0);
             optionBLayout.Controls.Add(new Label { Text = "All loaded models are selected by default. Uncheck any to exclude it. Preview Category: Item, Property: File Name, then create one search set per distinct value using that value as the set name.", AutoSize = true, MaximumSize = new Size(900, 0), ForeColor = Color.FromArgb(52, 70, 86), Margin = new Padding(0, 0, 0, 10) }, 0, 1);
@@ -165,6 +175,7 @@ namespace NavPro.Frontend.Dialogs
             optionBLayout.Controls.Add(oneClickGrid, 0, 5);
             var oneClickActions = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = true, Padding = new Padding(0, 10, 0, 0) };
             oneClickActions.Controls.Add(oneClickPreview); oneClickActions.Controls.Add(oneClickCreate);
+            oneClickActions.Controls.Add(exportFileExcel);oneClickActions.Controls.Add(importFileExcel);
             optionBLayout.Controls.Add(oneClickActions, 0, 6);
             oneClickModels.Dock = DockStyle.Fill; oneClickModels.IntegralHeight = false; oneClickModels.HorizontalScrollbar = true;
             ResizableLayout.Rows(optionBLayout, 2, 5, 2, 0.4, "Loaded models and set preview");
@@ -236,6 +247,8 @@ namespace NavPro.Frontend.Dialogs
             FormClosed += (s, e) => inspector.Dispose();
             status.Text = "Ready. Start with Scan properties. All Autodesk model access stays on the host UI thread.";
             DialogTheme.Apply(this, create, oneClickCreate);
+            pinWindow.BackColor = Color.White; pinWindow.ForeColor = DialogTheme.Ink;
+            progressStage.ForeColor = DialogTheme.Ink; progressEta.ForeColor = DialogTheme.Ink;
         }
         private void UpdateProgress(string stage, long done, long? total)
         {
@@ -267,6 +280,8 @@ namespace NavPro.Frontend.Dialogs
                 oneClickPlan.Any(p => !p.Exists) && oneClickResult != null && oneClickResult.Values.Any(v => v.Matches > 0);
             category.Enabled = property.Enabled = condition.Enabled = value.Enabled = !busy;
             create.Enabled = !busy && result != null && plan != null && plan.All(p => p.Error == null) && plan.Any(p => !p.Exists) && result.Values.Any(v => v.Matches > 0);
+            exportExcel.Enabled=importExcel.Enabled=!busy&&result!=null&&plan!=null;
+            exportFileExcel.Enabled=importFileExcel.Enabled=!busy&&oneClickResult!=null&&oneClickPlan!=null;
             cancel.Text = busy ? "Cancel operation" : "Close";
         }
         private async Task Discover(CancellationToken token)
@@ -285,6 +300,42 @@ namespace NavPro.Frontend.Dialogs
             updatingSelectors = false;
             PopulateProperties(suggested.Key.Id);
             status.Text = $"Found {categories.Count:N0} categories and {options.Count:N0} properties. Confirm the model-number property; suggestions are based on names only.";
+        }
+        private List<SetWorkbookRow> WorkbookRows(bool quick)
+        {
+            var source=quick?oneClickResult:result;var names=quick?oneClickPlan:plan;
+            if(source==null||names==null||source.Values.Count!=names.Count)throw new InvalidOperationException("Preview search sets before exporting or importing Excel.");
+            return source.Values.Select((v,i)=>new SetWorkbookRow{PropertyId=v.Criteria.Property.Id,ValueKey=v.Criteria.ValueKey,Display=v.Display,Name=names[i].Name,MatchMode=v.MatchFilenameSuffix?"Filename suffix":"Typed equality",Matches=v.Matches,Scope=quick?"File Name preview":"Property preview"}).ToList();
+        }
+        private void ExportWorkbook(bool quick)
+        {
+            if(busy)return;
+            try{inspector.Check();var rows=WorkbookRows(quick);using(var save=new SaveFileDialog{Filter="Excel workbook (*.xlsx)|*.xlsx",FileName=quick?"NavPro-File-Name-Sets.xlsx":"NavPro-Property-Sets.xlsx"})if(save.ShowDialog(this)==DialogResult.OK)
+            {SetCreatorWorkbook.Write(save.FileName,rows);status.Text="Exported set definitions. Edit New set name cells, save, then Import Excel. Typed criteria stay unchanged.";}}
+            catch(Exception ex){status.Text="Excel export: "+ex.Message;}
+        }
+        private void ImportWorkbook(bool quick)
+        {if(busy)return;using(var open=new OpenFileDialog{Filter="Excel workbook (*.xlsx)|*.xlsx"})if(open.ShowDialog(this)==DialogResult.OK)try{StageWorkbook(open.FileName,quick);}catch(Exception ex){status.Text="Excel import: "+ex.Message;}}
+        internal void StageWorkbook(string path,bool quick)
+        {
+            if(busy)throw new InvalidOperationException("Wait for the current operation to finish.");inspector.Check();
+            var definitions=WorkbookRows(quick);var names=SetCreatorWorkbook.Read(path,definitions,creator.ExistingNames());
+            var source=quick?oneClickResult:result;
+            var selected=source.Values.Select((v,i)=>new{Value=v,Definition=definitions[i]}).Where(x=>names.ContainsKey(x.Definition.Id)).ToList();
+            source.Values.Clear();source.Values.AddRange(selected.Select(x=>x.Value));
+            if(quick)
+            {
+                oneClickPlan=selected.Select(x=>new NameDecision{Name=names[x.Definition.Id]}).ToList();oneClickGrid.Rows.Clear();
+                foreach(var x in selected)oneClickGrid.Rows.Add(System.IO.Path.GetFileName(x.Value.Display),names[x.Definition.Id],"");
+                RefreshModelFileSetPreview();
+            }
+            else
+            {
+                foreach(var x in selected)renamedSets[RenameKey(x.Value)]=names[x.Definition.Id];
+                PopulateValueChoices(source.Values);plan=selected.Select(x=>new NameDecision{Name=names[x.Definition.Id]}).ToList();NamingPolicy.Validate(plan,creator.ExistingNames());grid.Rows.Clear();
+                for(int i=0;i<source.Values.Count;i++){var v=source.Values[i];int index=grid.Rows.Add(System.IO.Path.GetFileName(v.Display),plan[i].Name,v.Matches==0?"Skip: no matches":plan[i].Status,"Rename");grid.Rows[index].Tag=i;}
+            }
+            status.Text="Imported "+selected.Count+" typed set definitions into preview. Existing names remain skipped. Review matches and names before Create.";SetControls();
         }
 
         private void PopulateProperties(string preferredId = null)
@@ -339,7 +390,7 @@ namespace NavPro.Frontend.Dialogs
             bool useFileNameValue = string.Equals(selected.PropertyLabel, "File Name", StringComparison.OrdinalIgnoreCase) ||
                 ModelNumberPropertyPolicy.Score(selected.Label) >= 2;
             var inspected = await inspector.Inspect(selected.Key, token, (done, total) => UpdateProgress("Collecting distinct model numbers", done, total), useFileNameValue);
-            if (inspected.Values.Count == 0) throw new InvalidOperationException("No supported nonblank values for this property. " + inspected.Summary + ". Choose another property or correct the source model.");
+            if (inspected.Values.Count == 0) throw new InvalidOperationException("No supported nonblank values for " + selected.CategoryLabel + " / " + selected.PropertyLabel + " [" + selected.Key.Category + " / " + selected.Key.Property + "]. " + inspected.Summary + ". Verify the source model, category and property; displayed names may differ across exporters.");
             var allValues = inspected.Values.ToList();
             PopulateValueChoices(allValues);
             var selectedValue = (value.SelectedItem as ValueChoice)?.Group;
@@ -407,8 +458,8 @@ namespace NavPro.Frontend.Dialogs
                 var nameBox = new TextBox { Dock = DockStyle.Fill, Text = plan[rowIndex].Name };
                 editorLayout.Controls.Add(nameBox, 0, 1);
                 var editorActions = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, FlowDirection = FlowDirection.RightToLeft, WrapContents = false };
-                var save = new Button { Text = "Apply", DialogResult = DialogResult.OK, AutoSize = true };
-                var close = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, AutoSize = true };
+                var save = new NavPro.Frontend.Ui.ActionButton { Text = "Apply", DialogResult = DialogResult.OK, AutoSize = true };
+                var close = new NavPro.Frontend.Ui.ActionButton { Text = "Cancel", DialogResult = DialogResult.Cancel, AutoSize = true };
                 editorActions.Controls.Add(save); editorActions.Controls.Add(close); editorLayout.Controls.Add(editorActions, 0, 2);
                 editor.Controls.Add(editorLayout); editor.AcceptButton = save; editor.CancelButton = close;
                 DialogTheme.Apply(editor, save);
@@ -510,8 +561,8 @@ namespace NavPro.Frontend.Dialogs
                 var nameBox = new TextBox { Dock = DockStyle.Fill, Text = oneClickPlan[rowIndex].Name };
                 editorLayout.Controls.Add(nameBox, 0, 1);
                 var editorActions = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, FlowDirection = FlowDirection.RightToLeft, WrapContents = false };
-                var save = new Button { Text = "Apply", DialogResult = DialogResult.OK, AutoSize = true };
-                var close = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, AutoSize = true };
+                var save = new NavPro.Frontend.Ui.ActionButton { Text = "Apply", DialogResult = DialogResult.OK, AutoSize = true };
+                var close = new NavPro.Frontend.Ui.ActionButton { Text = "Cancel", DialogResult = DialogResult.Cancel, AutoSize = true };
                 editorActions.Controls.Add(save); editorActions.Controls.Add(close); editorLayout.Controls.Add(editorActions, 0, 2);
                 editor.Controls.Add(editorLayout); editor.AcceptButton = save; editor.CancelButton = close; nameBox.SelectAll();
                 DialogTheme.Apply(editor, save);

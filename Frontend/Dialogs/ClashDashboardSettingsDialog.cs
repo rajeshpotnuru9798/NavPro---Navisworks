@@ -42,11 +42,11 @@ namespace NavPro.Frontend.Dialogs
             var note = new Label { AutoSize = true, MaximumSize = new Size(590, 0), ForeColor = Color.FromArgb(90, 102, 114), Text = "The dashboard summarizes saved results from the current Clash Detective tests. The Excel workbook includes summary, test and clash-result sheets with coordinates. HTML/XML files are optional companions. Image rendering is synchronous and can take time." };
             layout.Controls.Add(note, 0, 6); layout.SetColumnSpan(note, 2);
             var buttons = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill };
-            var ok = new Button { Text = "Continue", DialogResult = DialogResult.OK, AutoSize = true, BackColor = Color.FromArgb(0, 111, 139), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-            var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, AutoSize = true };
+            var ok = new NavPro.Frontend.Ui.ActionButton { Text = "Continue", DialogResult = DialogResult.OK, AutoSize = true, BackColor = Color.FromArgb(0, 111, 139), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+            var cancel = new NavPro.Frontend.Ui.ActionButton { Text = "Cancel", DialogResult = DialogResult.Cancel, AutoSize = true };
             buttons.Controls.Add(ok); buttons.Controls.Add(cancel); layout.Controls.Add(buttons, 0, 7); layout.SetColumnSpan(buttons, 2);
             AcceptButton = ok; CancelButton = cancel;
-            NavPro.Frontend.Ui.WindowPreferences.Attach(this);
+            NavPro.Frontend.Ui.DialogTheme.Apply(this, ok);
             FormClosing += (s, e) => { if (DialogResult == DialogResult.OK) BuildOptions(); };
         }
 

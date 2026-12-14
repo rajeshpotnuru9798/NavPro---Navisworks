@@ -64,10 +64,13 @@ namespace Autodesk.Navisworks.Api.Clash
 {
     public enum ClashTestType { Hard, HardConservative, Clearance, Duplicate }
     public enum ClashResultStatus { New, Active, Reviewed, Approved, Resolved }
+    public interface IClashResult { string DisplayName {get;} ClashResultStatus Status {get;} ClashResult RepresentativeResult {get;} }
     public sealed class ClashTest : GroupItem { public ClashTestType TestType; public double Tolerance; }
-    public sealed class ClashResult : SavedItem
+    public sealed class ClashResult : SavedItem,IClashResult
     {
-        public string Description; public ClashResultStatus Status; public double Distance;
+        public string Description; public ClashResultStatus Status {get;set;} public double Distance;
+        public string ApprovedBy;public DateTime ApprovedTime;
+        public ClashResult RepresentativeResult=>this;
         public Point3D Center = new Point3D(0, 0, 0);
         public ModelItem Item1, Item2, CompositeItem1, CompositeItem2;
     }
@@ -85,6 +88,9 @@ namespace Autodesk.Navisworks.Api.Clash
         { var item = from.Children[sourceIndex]; from.Children.RemoveAt(sourceIndex); to.Children.Insert(targetIndex, item); MoveCount++; Touch(); }
         public void TestsEditResultDescription(ClashResult result, string value) { result.Description = value; EditCount++; Touch(); }
         public void TestsEditDisplayName(SavedItem item, string value) { item.DisplayName = value; EditCount++; Touch(); }
+        public void TestsEditResultStatus(IClashResult item,ClashResultStatus value){((ClashResult)item).Status=value;EditCount++;Touch();}
+        public void TestsEditResultApprovedBy(IClashResult item,string value){((ClashResult)item).ApprovedBy=value;}
+        public void TestsEditResultApprovedTime(IClashResult item,DateTime value){((ClashResult)item).ApprovedTime=value;}
         public void TestsRunTest(ClashTest test) { RunCount++; Touch(); }
         public Viewpoint TestsViewpointForResult(ClashResult result) => new Viewpoint();
     }
@@ -103,6 +109,11 @@ namespace NavPro.Backend.Services
             data.ExistingTests.AddRange(document.Clash.TestsData.Tests.OfType<Autodesk.Navisworks.Api.Clash.ClashTest>()); return data;
         }
         public int CountItems(NavPro.Backend.Models.ClashSetChoice set) => set.Set.TestItemCount;
+        public List<NavPro.Backend.Models.ClashSetChoice> ReadModelTreeChoices(bool compact)=>new List<NavPro.Backend.Models.ClashSetChoice>();
+        public List<NavPro.Backend.Models.ClashMatrixPair> BuildPreview(IList<NavPro.Backend.Models.ClashSetChoice> a,IList<NavPro.Backend.Models.ClashSetChoice> b,Autodesk.Navisworks.Api.Clash.ClashTestType type,double tolerance,bool includeSelf=false)
+            =>a.SelectMany(x=>b.Where(y=>NavPro.Backend.Core.ClashPairPolicy.IncludePair(x.StableKey,y.StableKey,includeSelf)).Select(y=>new NavPro.Backend.Models.ClashMatrixPair{A=x,B=y,TestName=x.Name+" vs "+y.Name,Type=type,Tolerance=tolerance,SelfIntersect=includeSelf&&x.StableKey==y.StableKey,Validation="Ready"})).ToList();
+        public int RunTests(IList<string> names,Action<string,int,int> afterEach=null)
+        {int done=0;foreach(var name in names)afterEach?.Invoke(name,++done,names.Count);return done;}
         public int CreateTests(IList<NavPro.Backend.Models.ClashMatrixPair> pairs, bool recordChangeLog = true)
         { foreach (var pair in pairs) document.Clash.TestsData.Tests.Add(new Autodesk.Navisworks.Api.Clash.ClashTest { DisplayName = pair.TestName, TestType = pair.Type, Tolerance = pair.Tolerance }); return pairs.Count; }
     }

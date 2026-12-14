@@ -30,7 +30,7 @@ Results describe the model tessellation, not reconstructed analytic pipe geometr
 
 Coverage percentage measures projected pipe-facet area, including repeated projections of closed-mesh faces. Completeness checks use numerical area tolerances of 1e-12 square metres or 1e-8 of the accumulated projected area. The extraction bounds comparison allows 2 mm or one-millionth of the item extent; it validates coordinate consistency and is not a guarantee of the original model's accuracy.
 
-The supplied SDK references enable native extraction in the 2024 and 2026 builds. The supplied 2025 reference folder lacks the matching COM bridge: the 2025 tool displays an availability message and disables checking, rather than loading a different release's API. Actual geometry acceptance requires a native host and known project controls; detached numerical/UI tests are separate.
+The installed Navisworks 2025 API supplies the matching COM bridge, enabling compilation of native extraction in the 2025 build alongside 2024 and 2026. Actual geometry acceptance requires a native host and known project controls; detached numerical/UI tests are separate.
 
 ## API references
 

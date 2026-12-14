@@ -62,6 +62,8 @@ namespace NavPro.Backend.Core
                 case ClashGroupingMode.PropertyB: return row.PropertiesB.TryGetValue(property, out var b) && !string.IsNullOrWhiteSpace(b) ? b : null;
                 case ClashGroupingMode.Level: return SharedProperty(row, "level", "reference level");
                 case ClashGroupingMode.Zone: return SharedProperty(row, "zone", "zone name");
+                case ClashGroupingMode.DefinedZone:
+                    return row.DefinedZones.Count == 1 && (string.IsNullOrEmpty(property) || string.Equals(row.DefinedZones[0], property, StringComparison.OrdinalIgnoreCase)) ? row.DefinedZones[0] : null;
                 case ClashGroupingMode.SpatialGrid:
                     if (new[] { row.X, row.Y, row.Z }.Any(v => double.IsNaN(v) || double.IsInfinity(v))) return null;
                     return string.Join(",", new[] { row.X, row.Y, row.Z }.Select(v => Math.Floor(v / size).ToString("R", CultureInfo.InvariantCulture)));

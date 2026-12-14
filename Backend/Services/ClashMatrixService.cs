@@ -104,17 +104,17 @@ namespace NavPro.Backend.Services
         }
 
         public List<ClashMatrixPair> BuildPreview(IList<ClashSetChoice> sideA, IList<ClashSetChoice> sideB,
-            ClashTestType type, double tolerance)
+            ClashTestType type, double tolerance, bool includeSelf = false)
         {
             CheckHost();
             if (sideA == null || sideB == null) throw new ArgumentNullException();
             var pairs = new List<ClashMatrixPair>();
             foreach (var a in sideA)
                 foreach (var b in sideB)
-                    pairs.Add(new ClashMatrixPair
+                    if (ClashPairPolicy.IncludePair(a.StableKey, b.StableKey, includeSelf)) pairs.Add(new ClashMatrixPair
                     {
                         A = a, B = b, TestName = a.Name + " vs " + b.Name,
-                        Type = type, Tolerance = tolerance, Validation = "Ready"
+                        Type = type, Tolerance = tolerance, SelfIntersect = includeSelf && a.StableKey == b.StableKey, Validation = "Ready"
                     });
 
             var existingNames = new HashSet<string>(ReadSnapshot().ExistingTests.Select(t => t.DisplayName), StringComparer.OrdinalIgnoreCase);
@@ -122,8 +122,7 @@ namespace NavPro.Backend.Services
             var seenPairs = new HashSet<string>(StringComparer.Ordinal);
             foreach (var pair in pairs)
             {
-                if (pair.A.StableKey == pair.B.StableKey) pair.Validation = "Invalid: same set on A and B";
-                else if (!ClashPairPolicy.TryClaimPair(pair.A.StableKey, pair.B.StableKey, seenPairs)) pair.Validation = "Duplicate A/B pair (reverse pair skipped)";
+                if (!ClashPairPolicy.TryClaimPair(pair.A.StableKey, pair.B.StableKey, seenPairs)) pair.Validation = "Duplicate A/B pair (reverse pair skipped)";
                 else if (existingNames.Contains(pair.TestName)) pair.Validation = "Existing test name";
                 else if (!names.Add(pair.TestName)) pair.Validation = "Duplicate test name";
                 else pair.Validation = ClashPairPolicy.EmptySourceValidation(pair.A.ItemCount, pair.A.IsSearchSet, pair.B.ItemCount, pair.B.IsSearchSet) ?? "Ready";
@@ -136,6 +135,9 @@ namespace NavPro.Backend.Services
             CheckHost();
             if (pairs == null) throw new ArgumentNullException(nameof(pairs));
             var ready = pairs.Where(p => p.Ready).ToList();
+            if (ready.Any(p => p.A.StableKey == p.B.StableKey && !p.SelfIntersect))
+                throw new InvalidOperationException("A self-pair requires Self-Intersect. Preview the matrix again.");
+            foreach(var pair in ready) ClashNamePolicy.Validate(pair.TestName);
             if (ready.Count == 0) throw new InvalidOperationException("There are no valid preview rows to create.");
             if (ready.GroupBy(p => p.TestName, StringComparer.OrdinalIgnoreCase).Any(group => group.Count() > 1))
                 throw new InvalidOperationException("Preview contains duplicate clash test names. Refresh and revise the selected Search Sets.");

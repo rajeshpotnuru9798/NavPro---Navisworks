@@ -38,8 +38,17 @@ namespace NavPro.Frontend.Ui
         {
             if (Attached.TryGetValue(form, out _)) return;
             Attached.Add(form, new object());
-            form.Shown += (s, e) => Restore(form);
+            form.Shown += (s, e) => { Restore(form); FitToScreen(form); };
             form.FormClosed += (s, e) => Save(form);
+        }
+        private static void FitToScreen(Form form)
+        {
+            if (form.WindowState != FormWindowState.Normal) return;
+            var area = Screen.FromControl(form).WorkingArea;
+            if (form.FormBorderStyle == FormBorderStyle.Sizable || form.FormBorderStyle == FormBorderStyle.SizableToolWindow)
+                form.Size = new Size(Math.Min(form.Width, Math.Max(form.MinimumSize.Width, area.Width)), Math.Min(form.Height, Math.Max(form.MinimumSize.Height, area.Height)));
+            form.Location = new Point(Math.Max(area.Left, Math.Min(form.Left, area.Right - Math.Min(form.Width, area.Width))),
+                Math.Max(area.Top, Math.Min(form.Top, area.Bottom - Math.Min(form.Height, area.Height))));
         }
         internal static void Save(Form form)
         {

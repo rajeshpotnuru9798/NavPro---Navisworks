@@ -1,5 +1,46 @@
 # NavPro verification — 2026-10-19
 
+## Review tables and layouts — 9 December 2026
+
+Version 1.0.48 compiles and packages for API 21, 22 and 23; the package policy/adapter and detached UI fixtures passed, as did registration and package hash checks. The backup-aware installer completed while Navisworks was closed and verified 251 installed files. The compact title areas and shared table defaults have not been visually accepted in a running Navisworks host or at high DPI. Optional row density controls, universal status badges, richer empty states and additional per-tool details panels remain outstanding; no new performance measurement was performed.
+## Smart Clash Grouper created-zone filter — 9 December 2026
+
+The grouper exposes all zones or one saved zone for the active document in Defined zones mode. Membership is calculated against all zones before applying the selection so overlaps remain ambiguous. The package build passed API 21/22/23 and detached checks; a subsequent 956-check Smart Review fixture included a two-zone selection regression. Native host grouping, visual acceptance, and installation of this update are pending; Navisworks was open during development.
+
+## Zone Creator — 9 December 2026
+
+Build-Package passed API 21/22/23 compilation, registration and package checks, and detached fixtures including polygon validation, overlapping membership, persistence serialization, and grouping that skips ambiguous zones. The authorized installer completed with Navisworks closed and verified 239 installed file hashes, retaining a backup outside plugin discovery.
+
+In Navisworks Manage 2024, the Zone Creator ribbon command opened its dialog, drawing activation accepted three model surface picks, and cancel followed by a new drawing activation succeeded. The native save/reopen workflow, grouping application and dashboard export were not exercised; desktop automation did not expose a focused text control for entering a test zone name. No source model changes were saved.
+
+## SetCreator visual refresh — 8 December 2026
+
+SetCreator alone uses a light title area with a magenta accent, a compact neutral progress area, and a labeled property-preview table. Existing selectors, actions, saved preferences and native model operations are retained. Native host visual inspection at minimum size and target DPI is outstanding; package and detached checks do not establish the rendered host layout.
+
+## Review improvements — 8 December 2026
+
+Refresh Models now shows reference availability totals as filesystem observations, with an explicit warning that they are not individual refresh outcomes. Its summary has a Close button and a smaller default size. Shared themed forms fit their initial or restored bounds to the working area when their minimum size permits; the change-log filter also searches Outcome. Native small-screen/DPI and changed-NWC verification remain outstanding. The preference fixture now selects its own file instead of assuming no other dialog wrote a preference in the test directory.
+
+## Refresh Models NWF scope — 7 December 2026
+
+Refresh Models requires an active NWF and explains that Navisworks checks all loaded references, including NWC and other formats. The documented `Document.UpdateFiles` operation reloads files detected as changed; it does not guarantee a forced reload of every unchanged NWC or identify individual outcomes. Reference availability and timestamps are observations, not proof of reload. This change requires native testing with a representative NWF containing changed and missing NWC references; earlier NWD checks do not establish that behavior.
+
+## 1.0.47 Clash Matrix proposed names — 26 November 2026
+
+Reproduced loss of imported Excel names when Preview matrix rebuilt default names; the new regression failed before the fix and passed afterward. Preview now retains staged names by stable source-pair identity. Rows retain their pair objects so sorted editing and subsequent imports do not use display indices as plan indices. Native creation continues to consume reviewed plan names; imports do not create, rename, run or save native tests.
+
+Focused workbook fixtures passed 40 checks, including shared-string cells as used by Excel, two-pair sorted editing, reimport, highlighting/change counts, invalid-import retention and re-preview persistence. Full Build-Package passed 70 tolerance, 48 policy/adapter and 928 Smart Review checks (1,046 total), API 21/22/23 builds with zero warnings/errors, registration, ribbon/assets/package paths and binary SHA256 checks. These are detached contract/Windows Forms checks with service doubles and SDK builds, not a native Navisworks/Excel desktop acceptance test. Installation is recorded in its separate receipt.
+
+## 1.0.46 review Excel workflows and button presentation — 26 November 2026
+
+SetCreator names, protected description drafts and GUID-based status workbooks use preview-before-apply contracts. Detached fixtures cover stale baselines, typed values, unsupported statuses/formulas, duplicate display identities, protection from regeneration, native-status adapter behavior and a 34,662-row workbook roundtrip. Legacy dashboard CSV and Clash Detective XML parsing remain covered. These fixtures do not certify live Excel editing or native host writes.
+
+Shared ActionButton presentation preserves existing native Button click/keyboard/validation behavior. Tests cover single attachment, activation, stable bounds and timers stopping on settle/disable/hide/dispose. Dialog fixtures render minimum/default/enlarged sizes and check control bounds; SetCreator, Colorizer and Dashboard setup still require live host layout review. All themed dialog button construction uses the shared control; grid headers are neutral and the description assistant has an Apply footer.
+
+The final [detached performance check](Docs/Button-Performance-1.0.46.md) measured median repaint 0.5053 ms before / 0.5513 ms after and click dispatch 1.0602 ms before / 1.1474 ms after, with nine samples and two warmups. Observed increases were below 0.1 ms per repaint/click; zero overhead is not claimed. This is not native Navisworks timing, cold whole-window startup or a guarantee for every model/DPI. Animations add no waits or API work, and stop while idle.
+
+Final Build-Package passed: 70 tolerance checks, 48 policy/adapter checks and 919 Smart Review checks (1,037 total), SDK builds for API 21/22/23 with zero warnings/errors, matching registration, ribbon/icon/package paths and binary SHA256 checks. Final offscreen previews were visually reviewed after fixing GDI cached text rendering. No new native Navisworks model operations were tested by this release. Installation is recorded separately in its receipt.
+
 ## Review ribbon black icon backgrounds — 2026-11-23
 
 Changed the code-native icon generator for Smart Clash Grouper and the five Smart Review tools from purple tiles to black, retaining white/cyan symbols and transparent outer padding. The Smart Review dropdown uses the AI Clash Description icon, so its header is covered too. Regenerated all twelve 16/32px assets; checked dimensions, black background RGB and transparent corners, and visually reviewed the generated contact sheet at `Tests/Artifacts/Ribbon-Black-Icons.png`.
@@ -538,3 +579,33 @@ Installation 1.0.41: completed with all Roamer processes closed. All 234 install
 ## Ribbon capture for GitHub — 24 November 2026
 
 Observed the installed 1.0.41 NavPro ribbon in Manage 2024 and opened its six-entry Smart Review menu. Approved tool/menu icons and labels were visible. Saved cropped ribbon/menu images under Docs/Showcase, excluding model geometry and title-bar project names. This verifies visible ribbon registration only; no tool/model mutation or geometry accuracy check was performed during capture.
+
+## Dashboard status filter order — 1.0.42 (24 November 2026)
+
+User approved an interactive preview before production edits. Moved the existing Clash Status sidebar section directly below Priority, ahead of Discipline-A and Discipline-B. Existing IDs, handlers and filtering semantics are retained. Production HTML order was checked explicitly. Browser preview status interaction changed the current total from 27 to 21 and back to 27 after restoration, retaining the pre-existing priority selection. Preview uses illustrative data; this does not certify native model operations.
+
+Full package passed API 21/22/23 builds with zero warnings/errors, tolerance/48 policy checks, 692 detached Smart Review checks, registration and payload/ribbon/icon validation. New exports use the updated order; existing standalone exported HTML remains unchanged and must be re-exported to use the new layout.
+
+Installation 1.0.42 completed with Navisworks closed: all 234 installed payload hashes matched the package; v21/v22/v23 binaries report 1.0.42.0. Prior bundle retained outside discovery at `%LOCALAPPDATA%/NavPro/Backups/NavPro-20261124-180214-362.bundle`. Native export after installation remains a separate host check.
+
+## Tolerance Excel workflow and hidden test list — 2026-11-25 (1.0.43)
+
+Tolerance Updater now exports checked tests to a literal-cell XLSX workbook and imports per-test tolerance/unit edits into the existing confirmation-based apply workflow. Import uses GUIDs and exported baselines; preserves test types/composite settings; rejects duplicate/unknown IDs, stale or edited baselines, formulas, invalid units and invalid numeric values. Untouched values retain their original double representation after unit conversion. The filter UI adds Clear filter and visible/total/checked/hidden counts; a restored query matching no loaded test names is cleared on opening.
+
+Detached coverage exercises workbook round trips, distinct row edits/unit conversion, mixed type preservation, staged selection, invalid workbook cases, no-match feedback, clear-filter recovery and opening recovery. These use test doubles and rendered WinForms fixtures, not a native Navisworks session or a live Excel application. Full package results are recorded in Tests/Artifacts/SmartReview/package-1.0.43.log. No native host acceptance or installation is claimed here; Manage was open during development.
+
+Current detached regression results: 58 tolerance/workbook/UI checks, 48 policy/adapter checks and 692 Smart Review checks passed. The changed tolerance dialog was rendered and visually reviewed at minimum size (860 x 620); all three added actions fit. This does not certify live Excel saving, native model updates or other host releases.
+
+## Tolerance display units and Meters-only Excel — 2026-11-25 (1.0.44)
+
+Every Tolerance Updater opening starts in Meters, including Feet documents. The Meters/Millimeters/Inches selector converts both current/proposed tolerance columns and the numeric input without discarding a staged preview or calling native writes. Excel exports original/editable tolerance values in Meters regardless of display/document units; imports require Meters and the new format, validate native-unit metadata/baselines, and convert to native document units for the existing apply operation. Old mixed-unit workbooks require a fresh export.
+
+Focused regression: 70 tolerance/workbook/UI checks and 48 policy/adapter checks passed. Added a Feet-document fixture covering 0.3048m = 304.8mm = 12in, imported per-test preview conversion, retained plan identity, no writes from display changes, Meters export while the UI shows Inches, non-Meters rejection and native-unit apply/type/composite preservation. These are API doubles, not live Excel/Navisworks acceptance. Full packaging results: Tests/Artifacts/SmartReview/package-1.0.44.log.
+
+## Excel proposed names — Renamer and Clash Matrix (1.0.45, 2026-11-26)
+
+Renamer exports checked current/proposed names with stable test IDs and imports validated proposed names into the existing editable/difference review and confirmation-based apply workflow. It validates against fresh native names, rejects invalid/duplicate IDs and names or conflicts with unchecked tests, preserves unimported local drafts and selects only imported rows. A rejected workbook leaves the prior draft intact.
+
+Clash Matrix Excel actions are ordered Preview matrix, Export Excel, Import Excel, Create previewed tests. Only eligible Ready/Warning pairs are exported. Imports edit names only: A/B sources, clash type, native tolerance, primitive filters, self-intersection and composite settings remain tied to the current preview. Unknown/ambiguous pairs, edited/stale source/profile baselines, invalid names and conflicts with fresh existing test names are rejected. Imports replace the preview with the imported subset and do not create/run tests. Creation retains its confirmation and additive native service. Fixed root/source panel percentage columns to prevent horizontal overflow, and set minimum matrix size to 1020x820 so both selectors and footer actions remain accessible. Profile options remain scrollable; source/preview dividers remain adjustable.
+
+The tools share bounded XLSX package writing/reading with Tolerance Updater; its Meters-only workbook contract is retained. Detached tests cover literal-cell round trips, XML-special names, subsets, stale/unknown/duplicate IDs, blank/overlong/control-character names, case-insensitive conflicts, formulas, failed-import draft retention, native rename adapter child preservation, matrix profile/source preservation, button order and staged preview without creation. Rendered forms are checked at minimum/default/large sizes. API doubles are not proof of live Autodesk operations or live Excel-save compatibility; native host acceptance remains pending. Full build/package evidence: Tests/Artifacts/SmartReview/package-1.0.45.log.

@@ -7,11 +7,17 @@
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Xml.Linq" />
+    <Compile Include="../Backend/Services/ApprovedRuleTable.cs" Link="ApprovedRuleTable.cs" />
+    <Compile Include="../Backend/Services/ReviewWorkbook.cs" Link="ReviewWorkbook.cs" />
+    <Compile Include="../Backend/Services/ClashToleranceWorkbook.cs" Link="ClashToleranceWorkbook.cs" />
     <Compile Include="..\Frontend\Ui\WindowPreferences.cs" Link="WindowPreferences.cs" />
     <Compile Include="..\Backend\Models\ClashToleranceModels.cs" Link="ClashToleranceModels.cs" />
     <Compile Include="..\Backend\Services\ClashToleranceService.cs" Link="ClashToleranceService.cs" />
     <Compile Include="..\Frontend\Dialogs\ClashToleranceDialog.cs" Link="ClashToleranceDialog.cs" />
     <Compile Include="..\Frontend\Ui\DialogTheme.cs" Link="DialogTheme.cs" />
+    <Compile Include="..\Frontend\Ui\ButtonPresentation.cs" Link="ButtonPresentation.cs" />
     <Compile Include="..\Frontend\Ui\ResizableLayout.cs" Link="ResizableLayout.cs" />
     <Compile Include="..\Backend\Core\Policies.cs" Link="Policies.cs" />
     <Compile Include="..\Backend\Core\ClashTestNameParser.cs" Link="ClashTestNameParser.cs" />

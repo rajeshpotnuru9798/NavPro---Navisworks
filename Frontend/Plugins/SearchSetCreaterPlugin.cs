@@ -13,17 +13,23 @@ namespace NavPro.Frontend.Plugins
     [Plugin(NavProIdentity.ProductName, NavProIdentity.DeveloperId, DisplayName = NavProIdentity.SetCreatorDisplayName, ToolTip = "Create reusable model-number search sets with preview and safe naming.")]
     [RibbonLayout("SearchSetCreaterRibbon.xaml")]
     [RibbonTab(RibbonTabId, DisplayName = NavProIdentity.ProductName)]
+    [Command("NavRoute", DisplayName = "NavRoute", Icon = "Assets/NavRoute16.png", LargeIcon = "Assets/NavRoute32.png", ToolTip = "Create a surface-following walkthrough.", CallCanExecute = CallCanExecute.Always)]
+    [Command("ClashDecisionAssistant", DisplayName = "Clash Decision Assistant", Icon = "Assets/SmartClashGrouper16.png", LargeIcon = "Assets/SmartClashGrouper32.png", ToolTip = "Review proposed clash topics and prepare an agenda.", CallCanExecute = CallCanExecute.Always)]
+    [Command("AttributesExporter", DisplayName = "Attributes Exporter", Icon = "Assets/SearchSetCreater16.png", LargeIcon = "Assets/SearchSetCreater32.png", ToolTip = "Create concatenated user-data attributes on selected items and descendants.", CallCanExecute = CallCanExecute.Always)]
+    [Command("Prechecks", DisplayName = "Prechecks", Icon = "Assets/Prechecks16.png", LargeIcon = "Assets/Prechecks32.png", ToolTip = "Check coordination readiness before a clash run.", CallCanExecute = CallCanExecute.Always)]
     [Command(CommandId, DisplayName = NavProIdentity.SetCreatorName, Icon = "Assets/SearchSetCreater16.png", LargeIcon = "Assets/SearchSetCreater32.png", ToolTip = "Scan model properties and create previewed search sets.", CallCanExecute = CallCanExecute.Always)]
     [Command(ClashMatrixCommandId, DisplayName = NavProIdentity.ClashMatrixDisplayName, Icon = "Assets/ClashMatrix16.png", LargeIcon = "Assets/ClashMatrix32.png", ToolTip = "Design and create Clash Detective tests from saved sets.", CallCanExecute = CallCanExecute.Always)]
     [Command(ClashApproverCommandId, DisplayName = NavProIdentity.ClashApproverDisplayName, Icon = "Assets/ClashApprover16.png", LargeIcon = "Assets/ClashApprover32.png", ToolTip = "Preview and update clash result statuses in bulk.", CallCanExecute = CallCanExecute.Always)]
     [Command(ClashStatusImportCommandId, DisplayName = NavProIdentity.ClashStatusImportDisplayName, Icon = "Assets/ClashStatusImport16.png", LargeIcon = "Assets/ClashStatusImport32.png", ToolTip = "Import selected clash statuses from a NavPro Dashboard XML or CSV report.", CallCanExecute = CallCanExecute.Always)]
-    [Command(ClashRefreshModelsCommandId, DisplayName = NavProIdentity.ClashRefreshModelsDisplayName, Icon = "Assets/ClashRefreshModels16.png", LargeIcon = "Assets/ClashRefreshModels32.png", ToolTip = "Refresh changed model files already referenced by the open document.", CallCanExecute = CallCanExecute.Always)]
+    [Command(ClashRefreshModelsCommandId, DisplayName = NavProIdentity.ClashRefreshModelsDisplayName, Icon = "Assets/ClashRefreshModels16.png", LargeIcon = "Assets/ClashRefreshModels32.png", ToolTip = "Refresh changed model references in the active NWF.", CallCanExecute = CallCanExecute.Always)]
     [Command(ClashColorizerCommandId, DisplayName = NavProIdentity.ClashColorizerDisplayName, Icon = "Assets/ClashColorizer16.png", LargeIcon = "Assets/ClashColorizer32.png", ToolTip = "Apply random or spreadsheet-defined colors to loaded models or saved selection/search sets.", CallCanExecute = CallCanExecute.Always)]
     [Command(ClashToleranceCommandId, DisplayName = NavProIdentity.ClashToleranceDisplayName, Icon = "Assets/ClashTolerance16.png", LargeIcon = "Assets/ClashTolerance32.png", ToolTip = "Preview and update tolerance and type across selected clash tests.", CallCanExecute = CallCanExecute.Always)]
     [Command(ClashRenamerCommandId, DisplayName = NavProIdentity.ClashRenamerDisplayName, Icon = "Assets/ClashRenamer16.png", LargeIcon = "Assets/ClashRenamer32.png", ToolTip = "Find, bulk edit and prefix Clash Detective test names.", CallCanExecute = CallCanExecute.Always)]
     [Command(ContactInfoCommandId, DisplayName = NavProIdentity.ContactInfoDisplayName, Icon = "Assets/ContactInfo16.png", LargeIcon = "Assets/ContactInfo32.png", ToolTip = "View NavPro technical support contact details.", CallCanExecute = CallCanExecute.Always)]
     [Command(ClashDashboardCommandId, DisplayName = NavProIdentity.ClashDashboardDisplayName, Icon = "Assets/ClashDashboard16.png", LargeIcon = "Assets/ClashDashboard32.png", ToolTip = "Export saved Clash Detective tests and results to an interactive dashboard.", CallCanExecute = CallCanExecute.Always)]
     [Command(NavProIdentity.SmartClashGrouperName, DisplayName = NavProIdentity.SmartClashGrouperDisplayName, Icon = "Assets/SmartClashGrouper16.png", LargeIcon = "Assets/SmartClashGrouper32.png", ToolTip = "Open SmartClashGrouper with preview and explicit review controls.", CallCanExecute = CallCanExecute.Always)]
+    [Command(NavProIdentity.ZoneCreatorName, DisplayName = "Zone Creator", Icon = "Assets/ZoneCreator16.png", LargeIcon = "Assets/ZoneCreator32.png", ToolTip = "Draw named zones for clash review.", CallCanExecute = CallCanExecute.Always)]
+    [Command(NavProIdentity.CoordinatesSpotterName, DisplayName = "Coordinates Spotter", Icon = "Assets/CoordinatesSpotter16.png", LargeIcon = "Assets/CoordinatesSpotter32.png", ToolTip = "Pick and display coordinate references.", CallCanExecute = CallCanExecute.Always)]
     [Command(NavProIdentity.ChainageClashLocatorName, DisplayName = NavProIdentity.ChainageClashLocatorDisplayName, Icon = "Assets/ChainageClashLocator16.png", LargeIcon = "Assets/ChainageClashLocator32.png", ToolTip = "Open ChainageClashLocator with preview and explicit review controls.", CallCanExecute = CallCanExecute.Always)]
     [Command(NavProIdentity.AiClashDescriptionName, DisplayName = NavProIdentity.AiClashDescriptionDisplayName, Icon = "Assets/AiClashDescription16.png", LargeIcon = "Assets/AiClashDescription32.png", ToolTip = "Open AiClashDescription with preview and explicit review controls.", CallCanExecute = CallCanExecute.Always)]
     [Command(NavProIdentity.UtilitySeparationCheckerName, DisplayName = NavProIdentity.UtilitySeparationCheckerDisplayName, Icon = "Assets/UtilitySeparationChecker16.png", LargeIcon = "Assets/UtilitySeparationChecker32.png", ToolTip = "Open UtilitySeparationChecker with preview and explicit review controls.", CallCanExecute = CallCanExecute.Always)]
@@ -34,7 +40,7 @@ namespace NavPro.Frontend.Plugins
     public sealed class SearchSetCreaterPlugin : CommandHandlerPlugin
     {
         private static readonly HashSet<string> ReviewToolIds = new HashSet<string>(StringComparer.Ordinal) {
-            NavProIdentity.SmartClashGrouperName, NavProIdentity.ChainageClashLocatorName, NavProIdentity.AiClashDescriptionName,
+            "NavRoute", "ClashDecisionAssistant", NavProIdentity.CoordinatesSpotterName, NavProIdentity.ZoneCreatorName, NavProIdentity.SmartClashGrouperName, NavProIdentity.ChainageClashLocatorName, NavProIdentity.AiClashDescriptionName,
             NavProIdentity.UtilitySeparationCheckerName, NavProIdentity.MaintenanceClearanceReviewName, NavProIdentity.CoordinationChangeLogName, NavProIdentity.VerticalClearanceCheckerName };
         private static readonly Dictionary<string, Form> ReviewWindows = new Dictionary<string, Form>(StringComparer.Ordinal);
         private const string RibbonTabId = "NavProTab";
@@ -63,8 +69,8 @@ namespace NavPro.Frontend.Plugins
                 return new CommandState { IsEnabled = true, IsVisible = true, IsChecked = false };
             var state = new CommandState
             {
-                IsEnabled = ReviewToolIds.Contains(name) || string.Equals(name, CommandId, StringComparison.Ordinal) || string.Equals(name, ClashMatrixCommandId, StringComparison.Ordinal) || string.Equals(name, ClashApproverCommandId, StringComparison.Ordinal) || string.Equals(name, ClashStatusImportCommandId, StringComparison.Ordinal) || string.Equals(name, ClashRefreshModelsCommandId, StringComparison.Ordinal) || string.Equals(name, ClashColorizerCommandId, StringComparison.Ordinal) || string.Equals(name, ClashRenamerCommandId, StringComparison.Ordinal) || string.Equals(name, ClashToleranceCommandId, StringComparison.Ordinal) || string.Equals(name, ContactInfoCommandId, StringComparison.Ordinal) || string.Equals(name, ClashDashboardCommandId, StringComparison.Ordinal),
-                IsVisible = ReviewToolIds.Contains(name) || string.Equals(name, CommandId, StringComparison.Ordinal) || string.Equals(name, ClashMatrixCommandId, StringComparison.Ordinal) || string.Equals(name, ClashApproverCommandId, StringComparison.Ordinal) || string.Equals(name, ClashStatusImportCommandId, StringComparison.Ordinal) || string.Equals(name, ClashRefreshModelsCommandId, StringComparison.Ordinal) || string.Equals(name, ClashColorizerCommandId, StringComparison.Ordinal) || string.Equals(name, ClashRenamerCommandId, StringComparison.Ordinal) || string.Equals(name, ClashToleranceCommandId, StringComparison.Ordinal) || string.Equals(name, ContactInfoCommandId, StringComparison.Ordinal) || string.Equals(name, ClashDashboardCommandId, StringComparison.Ordinal),
+                IsEnabled = name == "AttributesExporter" || name == "Prechecks" || ReviewToolIds.Contains(name) || string.Equals(name, CommandId, StringComparison.Ordinal) || string.Equals(name, ClashMatrixCommandId, StringComparison.Ordinal) || string.Equals(name, ClashApproverCommandId, StringComparison.Ordinal) || string.Equals(name, ClashStatusImportCommandId, StringComparison.Ordinal) || string.Equals(name, ClashRefreshModelsCommandId, StringComparison.Ordinal) || string.Equals(name, ClashColorizerCommandId, StringComparison.Ordinal) || string.Equals(name, ClashRenamerCommandId, StringComparison.Ordinal) || string.Equals(name, ClashToleranceCommandId, StringComparison.Ordinal) || string.Equals(name, ContactInfoCommandId, StringComparison.Ordinal) || string.Equals(name, ClashDashboardCommandId, StringComparison.Ordinal),
+                IsVisible = name == "AttributesExporter" || name == "Prechecks" || ReviewToolIds.Contains(name) || string.Equals(name, CommandId, StringComparison.Ordinal) || string.Equals(name, ClashMatrixCommandId, StringComparison.Ordinal) || string.Equals(name, ClashApproverCommandId, StringComparison.Ordinal) || string.Equals(name, ClashStatusImportCommandId, StringComparison.Ordinal) || string.Equals(name, ClashRefreshModelsCommandId, StringComparison.Ordinal) || string.Equals(name, ClashColorizerCommandId, StringComparison.Ordinal) || string.Equals(name, ClashRenamerCommandId, StringComparison.Ordinal) || string.Equals(name, ClashToleranceCommandId, StringComparison.Ordinal) || string.Equals(name, ContactInfoCommandId, StringComparison.Ordinal) || string.Equals(name, ClashDashboardCommandId, StringComparison.Ordinal),
                 IsChecked = false
             };
             return state;
@@ -74,6 +80,8 @@ namespace NavPro.Frontend.Plugins
         {
             // Menu-only header has no model operation; its children retain their command IDs.
             if (string.Equals(name, NavProIdentity.SmartReviewMenuName, StringComparison.Ordinal)) return 0;
+            if (name == "AttributesExporter") { var current = NavApplication.ActiveDocument; if (current == null) { MessageBox.Show(NavApplication.Gui.MainWindow, "Open a model first.", "Attributes Exporter"); return 0; } using (var window = new AttributesExporterDialog(current)) window.ShowDialog(NavApplication.Gui.MainWindow); return 0; }
+            if (name == "Prechecks") { var current = NavApplication.ActiveDocument; if (current == null) { MessageBox.Show(NavApplication.Gui.MainWindow, "Open a model first.", "Prechecks"); return 0; } using (var window = new PrechecksDialog(current)) window.ShowDialog(NavApplication.Gui.MainWindow); return 0; }
             if (ReviewToolIds.Contains(name)) return ExecuteReviewTool(name);
             if (string.Equals(name, ContactInfoCommandId, StringComparison.Ordinal))
             {
@@ -230,7 +238,14 @@ namespace NavPro.Frontend.Plugins
                 return 0;
             }
 
-            var message = "Refresh changed model files already referenced by this document from their existing file paths?\r\n\r\n" +
+            if (!string.Equals(System.IO.Path.GetExtension(document.FileName), ".nwf", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show(NavApplication.Gui.MainWindow, "Open an NWF file containing the model references to refresh.", "NavPro - Refresh Models", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return 0;
+            }
+
+            var message = "Refresh changed model files referenced by the active NWF, including NWC files?\r\n\r\n" +
+                "Navisworks checks all loaded references, including other file types. It reloads files detected as changed; it does not guarantee a forced reload of unchanged files or report each file's outcome.\r\n\r\n" +
                 "This does not append newly added files or update renamed/moved file paths. The refresh runs synchronously and Navisworks may be busy while it reloads files.\r\n\r\n" +
                 "Afterward, review the model, rerun Clash Detective tests if needed, and save the NWF. NavPro will not run clashes or save the document automatically.";
             if (document.IsModified)
@@ -249,8 +264,16 @@ namespace NavPro.Frontend.Plugins
                     ? "Navisworks refreshed one or more loaded files that had changed on disk. Review the updated model and rerun Clash Detective tests if needed, then save the NWF."
                     : "No loaded files needed refreshing. Navisworks did not detect changed files among this document's current references.";
                 CoordinationChangeLog.Record(document, "Refresh Models", document.FileName, before, updated ? "Native files refreshed; clash results potentially outdated" : "No native file changes detected");
-                using (var summary = new Form { Name = "RefreshModelsSummary", Text = "NavPro | Refresh Models summary", Width = 1050, Height = 700, StartPosition = FormStartPosition.CenterParent })
-                { summary.Controls.Add(new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = false, Text = result + "\r\n\r\n" + refresher.Inspect(updated) }); NavPro.Frontend.Ui.DialogTheme.Apply(summary); summary.ShowDialog(NavApplication.Gui.MainWindow); }
+                using (var summary = new Form { Name = "RefreshModelsSummary", Text = "NavPro | Refresh Models summary", Width = 900, Height = 600, MinimumSize = new System.Drawing.Size(400, 280), StartPosition = FormStartPosition.CenterParent })
+                {
+                    var close = new NavPro.Frontend.Ui.ActionButton { Text = "Close", AutoSize = true, Anchor = AnchorStyles.Right };
+                    close.Click += (sender, args) => summary.Close();
+                    var footer = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(8) };
+                    footer.Controls.Add(close);
+                    summary.Controls.Add(new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = false, Text = result + "\r\n\r\n" + refresher.Inspect(updated) });
+                    summary.Controls.Add(footer); summary.CancelButton = close;
+                    NavPro.Frontend.Ui.DialogTheme.Apply(summary); summary.ShowDialog(NavApplication.Gui.MainWindow);
+                }
                 return 0;
             }
             catch (Exception ex)
@@ -335,7 +358,11 @@ namespace NavPro.Frontend.Plugins
                 Form window;
                 switch (name)
                 {
+                    case "NavRoute": window = new NavRouteDialog(document); break;
+                    case "ClashDecisionAssistant": window = new ClashDecisionAssistantDialog(document); break;
                     case NavProIdentity.SmartClashGrouperName: window = new SmartClashGrouperDialog(document); break;
+                    case NavProIdentity.ZoneCreatorName: window = new ZoneCreatorDialog(document); break;
+                    case NavProIdentity.CoordinatesSpotterName: window = new CoordinateSpotDialog(document); break;
                     case NavProIdentity.ChainageClashLocatorName: window = new ChainageClashLocatorDialog(document); break;
                     case NavProIdentity.AiClashDescriptionName: window = new ClashDescriptionDialog(document); break;
                     case NavProIdentity.UtilitySeparationCheckerName: window = new SpatialCheckDialog(document, false); break;
