@@ -84,9 +84,9 @@ namespace NavPro.Backend.Services
         { session.CheckHost(); if(session.Revision!=revision) throw new InvalidOperationException("Model or source data changed. Reload selections and run a fresh review."); }
 #if NAVPRO_COM_GEOMETRY
         private static List<ModelItem> GeometryItems(IEnumerable<ModelItem> roots) => roots.SelectMany(r=>r.DescendantsAndSelf).Where(i=>i.HasGeometry).Distinct().ToList();
-        internal static List<CoverTriangle> ReadMesh(ModelItem item,double scale)
+        internal static List<CoverTriangle> ReadMesh(ModelItem item,double scale,Func<CoverTriangle,bool> retain=null)
         {
-            var callback=new MeshCallback(scale);
+            var callback=new MeshCallback(scale,retain);
             var path=ComApiBridge.ToInwOaPath(item);
             foreach(Com.InwOaFragment3 fragment in path.Fragments())
             {
@@ -97,13 +97,12 @@ namespace NavPro.Backend.Services
                 if(callback.Error!=null) throw new InvalidOperationException(callback.Error);
             }
             if(callback.OtherPrimitives) throw new InvalidOperationException("Selected geometry includes lines/points; select a triangulated surface or complete solid pipe mesh.");
-            if(callback.Triangles.Count==0) throw new InvalidOperationException("No triangles are available for this geometry.");
+            if(callback.TotalTriangles==0) throw new InvalidOperationException("No triangles are available for this geometry.");
             // Never guess COM units or accept a wrongly applied instance/model transform.
             using(var box=item.BoundingBox())
             {
-                var all=callback.Triangles.SelectMany(t=>new[]{t.A,t.B,t.C}).ToArray();
                 var lo=box.Min; var hi=box.Max;
-                double[] actual={all.Min(p=>p.X),all.Min(p=>p.Y),all.Min(p=>p.Z),all.Max(p=>p.X),all.Max(p=>p.Y),all.Max(p=>p.Z)};
+                double[] actual=callback.Bounds;
                 double[] expected={lo.X*scale,lo.Y*scale,lo.Z*scale,hi.X*scale,hi.Y*scale,hi.Z*scale};
                 double allowance=Math.Max(.002,Math.Max(hi.X-lo.X,Math.Max(hi.Y-lo.Y,hi.Z-lo.Z))*scale*1e-6);
                 if(actual.Where((v,i)=>Math.Abs(v-expected[i])>allowance).Any()) throw new InvalidOperationException("Triangle/world bounds disagree. Units or fragment transform could not be validated; this item is unverified.");
@@ -115,14 +114,17 @@ namespace NavPro.Backend.Services
         {
             internal readonly List<CoverTriangle> Triangles=new List<CoverTriangle>();
             internal double[] Matrix; internal string Error; internal bool OtherPrimitives;
+            internal int TotalTriangles;
+            internal readonly double[] Bounds={double.PositiveInfinity,double.PositiveInfinity,double.PositiveInfinity,double.NegativeInfinity,double.NegativeInfinity,double.NegativeInfinity};
             private readonly double scale;
-            internal MeshCallback(double scale) { this.scale=scale; }
+            private readonly Func<CoverTriangle,bool> retain;
+            internal MeshCallback(double scale,Func<CoverTriangle,bool> retain=null) { this.scale=scale; this.retain=retain; }
             private CoverPoint Read(Com.InwSimpleVertex vertex)
             { var a=(Array)vertex.coord; int n=a.GetLowerBound(0); return VerticalCoverGeometry.Transform(new CoverPoint(Convert.ToDouble(a.GetValue(n)),Convert.ToDouble(a.GetValue(n+1)),Convert.ToDouble(a.GetValue(n+2))),Matrix,scale); }
             public void Triangle(Com.InwSimpleVertex a,Com.InwSimpleVertex b,Com.InwSimpleVertex c)
             {
                 if(Error!=null) return;
-                try { if(Triangles.Count>=250000) {Error="Geometry exceeds the 250,000 triangle extraction limit; narrow the selection.";return;} Triangles.Add(new CoverTriangle(Read(a),Read(b),Read(c))); }
+                try { var triangle=new CoverTriangle(Read(a),Read(b),Read(c)); TotalTriangles++; foreach(var p in new[]{triangle.A,triangle.B,triangle.C}) { Bounds[0]=Math.Min(Bounds[0],p.X); Bounds[1]=Math.Min(Bounds[1],p.Y); Bounds[2]=Math.Min(Bounds[2],p.Z); Bounds[3]=Math.Max(Bounds[3],p.X); Bounds[4]=Math.Max(Bounds[4],p.Y); Bounds[5]=Math.Max(Bounds[5],p.Z); } if(retain!=null&&!retain(triangle)) return; if(Triangles.Count>=250000) {Error="Route-area geometry exceeds 250,000 triangles; select a smaller surface or shorten the route.";return;} Triangles.Add(triangle); }
                 catch(Exception ex) { Error="Cannot read triangle geometry: "+ex.Message; }
             }
             public void Line(Com.InwSimpleVertex a,Com.InwSimpleVertex b) { OtherPrimitives=true; }

@@ -40,7 +40,7 @@ namespace NavPro.Frontend.Plugins
     public sealed class SearchSetCreaterPlugin : CommandHandlerPlugin
     {
         private static readonly HashSet<string> ReviewToolIds = new HashSet<string>(StringComparer.Ordinal) {
-            "NavRoute", "ClashDecisionAssistant", NavProIdentity.CoordinatesSpotterName, NavProIdentity.ZoneCreatorName, NavProIdentity.SmartClashGrouperName, NavProIdentity.ChainageClashLocatorName, NavProIdentity.AiClashDescriptionName,
+            "AttributesExporter", "NavRoute", "ClashDecisionAssistant", NavProIdentity.CoordinatesSpotterName, NavProIdentity.ZoneCreatorName, NavProIdentity.SmartClashGrouperName, NavProIdentity.ChainageClashLocatorName, NavProIdentity.AiClashDescriptionName,
             NavProIdentity.UtilitySeparationCheckerName, NavProIdentity.MaintenanceClearanceReviewName, NavProIdentity.CoordinationChangeLogName, NavProIdentity.VerticalClearanceCheckerName };
         private static readonly Dictionary<string, Form> ReviewWindows = new Dictionary<string, Form>(StringComparer.Ordinal);
         private const string RibbonTabId = "NavProTab";
@@ -80,7 +80,6 @@ namespace NavPro.Frontend.Plugins
         {
             // Menu-only header has no model operation; its children retain their command IDs.
             if (string.Equals(name, NavProIdentity.SmartReviewMenuName, StringComparison.Ordinal)) return 0;
-            if (name == "AttributesExporter") { var current = NavApplication.ActiveDocument; if (current == null) { MessageBox.Show(NavApplication.Gui.MainWindow, "Open a model first.", "Attributes Exporter"); return 0; } using (var window = new AttributesExporterDialog(current)) window.ShowDialog(NavApplication.Gui.MainWindow); return 0; }
             if (name == "Prechecks") { var current = NavApplication.ActiveDocument; if (current == null) { MessageBox.Show(NavApplication.Gui.MainWindow, "Open a model first.", "Prechecks"); return 0; } using (var window = new PrechecksDialog(current)) window.ShowDialog(NavApplication.Gui.MainWindow); return 0; }
             if (ReviewToolIds.Contains(name)) return ExecuteReviewTool(name);
             if (string.Equals(name, ContactInfoCommandId, StringComparison.Ordinal))
@@ -358,6 +357,7 @@ namespace NavPro.Frontend.Plugins
                 Form window;
                 switch (name)
                 {
+                    case "AttributesExporter": window = new AttributesExporterDialog(document); break;
                     case "NavRoute": window = new NavRouteDialog(document); break;
                     case "ClashDecisionAssistant": window = new ClashDecisionAssistantDialog(document); break;
                     case NavProIdentity.SmartClashGrouperName: window = new SmartClashGrouperDialog(document); break;

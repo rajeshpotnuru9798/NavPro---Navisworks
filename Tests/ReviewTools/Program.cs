@@ -45,7 +45,17 @@ internal static partial class Program
         var routeSurface = new[] { new CoverTriangle(new CoverPoint(0, 0, 0), new CoverPoint(10, 0, 10), new CoverPoint(0, 10, 0)), new CoverTriangle(new CoverPoint(10, 0, 10), new CoverPoint(10, 10, 10), new CoverPoint(0, 10, 0)) };
         var surfaceRoute = NavRouteGeometry.Project(new[] { new CoverPoint(1, 1, 0), new CoverPoint(9, 9, 0) }, routeSurface, 2);
         Near(surfaceRoute.First().Z, 3, "route begins at surface plus offset"); Near(surfaceRoute.Last().Z, 11, "route follows surface plus offset");
+        var routePath = Path.Combine(Path.GetTempPath(), "navroute-" + Guid.NewGuid().ToString("N") + ".xml");
+        try { var saved = new NavRouteFile { Units = "Feet", Offset = 2.5, Speed = 3 }; saved.Points.AddRange(new[] { new CoverPoint(1,2,3), new CoverPoint(4,5,6) }); NavRouteXml.Write(routePath, saved); var loaded = NavRouteXml.Read(routePath); Check(loaded.Units == "Feet" && loaded.Points.Count == 2 && loaded.Points[1].Z == 6 && loaded.Offset == 2.5, "route XML round trips points and settings"); File.WriteAllText(routePath, "<!DOCTYPE x [<!ENTITY z SYSTEM 'file:///secret'>]><NavRoute version='1' units='Feet' offset='0' speed='1'>&z;</NavRoute>"); bool rejected = false; try { NavRouteXml.Read(routePath); } catch (System.Xml.XmlException) { rejected = true; } Check(rejected, "route XML rejects external entities"); } finally { if (File.Exists(routePath)) File.Delete(routePath); }
         Reject(() => NavRouteGeometry.Project(new[] { new CoverPoint(1, 1, 0), new CoverPoint(20, 1, 0) }, routeSurface, 2), "route rejects missing surface coverage");
+        var coincident = routeSurface.Concat(new[] { new CoverTriangle(new CoverPoint(0,0,0), new CoverPoint(10,0,10), new CoverPoint(0,10,0)) }).ToArray();
+        Near(NavRouteGeometry.Project(new[] { new CoverPoint(1,1,0), new CoverPoint(4,4,0) }, coincident, 2).Last().Z, 6, "route accepts coincident overlapping faces");
+        var layered = routeSurface.Concat(new[] { new CoverTriangle(new CoverPoint(0,0,5), new CoverPoint(10,0,15), new CoverPoint(0,10,5)) }).ToArray();
+        Reject(() => NavRouteGeometry.Project(new[] { new CoverPoint(1,1,0), new CoverPoint(4,4,0) }, layered, 2), "route rejects multiple elevations on path");
+        var offPath = routeSurface.Concat(new[] { new CoverTriangle(new CoverPoint(0,7,5), new CoverPoint(1,7,6), new CoverPoint(0,8,5)) }).ToArray();
+        Check(NavRouteGeometry.Project(new[] { new CoverPoint(1,1,0), new CoverPoint(4,4,0) }, offPath, 2).Count >= 2, "route ignores overlap away from path");
+        Check(NavRouteGeometry.IntersectsRouteBounds(routeSurface[0], new[] { new CoverPoint(1, 1, 0), new CoverPoint(9, 9, 0) }), "route retains triangle intersecting path bounds");
+        Check(!NavRouteGeometry.IntersectsRouteBounds(routeSurface[0], new[] { new CoverPoint(100, 100, 0), new CoverPoint(110, 110, 0) }), "route excludes distant triangles");
         Check(!ClashPairPolicy.IncludePair("set/a", "set/a", false), "matrix excludes self pairs by default");
         Check(ClashPairPolicy.IncludePair("set/a", "set/a", true), "matrix includes self pairs when selected");
         Check(ClashPairPolicy.IncludePair("set/a", "set/b", false) && ClashPairPolicy.IncludePair("set/a", "set/b", true), "matrix retains different-set pairs in both modes");

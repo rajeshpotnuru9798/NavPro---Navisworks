@@ -8,14 +8,24 @@ namespace NavPro.Backend.Core
     public static class NavRouteGeometry
     {
         private const double Epsilon = 1e-9;
+        public static bool IntersectsRouteBounds(CoverTriangle triangle, IList<CoverPoint> points)
+        {
+            if (triangle == null || points == null || points.Count < 2) return false;
+            for (int i = 1; i < points.Count; i++)
+            {
+                var a = points[i-1]; var b = points[i];
+                if (triangle.MaxX >= Math.Min(a.X,b.X) - Epsilon && triangle.MinX <= Math.Max(a.X,b.X) + Epsilon && triangle.MaxY >= Math.Min(a.Y,b.Y) - Epsilon && triangle.MinY <= Math.Max(a.Y,b.Y) + Epsilon) return true;
+            }
+            return false;
+        }
         public static List<CoverPoint> Project(IList<CoverPoint> points, IList<CoverTriangle> surface, double offset)
         {
             if (points == null || points.Count < 2) throw new InvalidOperationException("Pick at least two route points.");
             if (surface == null || surface.Count == 0) throw new InvalidOperationException("Select a triangulated surface.");
             if ((long)(points.Count - 1) * surface.Count > 20000000) throw new InvalidOperationException("Route and surface are too complex; select a smaller surface or fewer route points.");
             if (double.IsNaN(offset) || double.IsInfinity(offset)) throw new InvalidOperationException("Offset must be finite.");
-            // The existing validator rejects overlapping/stacked triangles and degenerate facets.
-            new VerticalCoverGeometry(surface);
+            // Check ambiguity on the route itself. Multiple coincident faces are safe only
+            // when they produce the same elevation across the complete covered interval.
             var result = new List<CoverPoint>();
             for (int i = 1; i < points.Count; i++)
             {
@@ -24,6 +34,7 @@ namespace NavPro.Backend.Core
                 var pieces = new List<Tuple<double, double, CoverTriangle>>();
                 foreach (var t in surface)
                 {
+                    if (Math.Abs(t.TwiceArea) < 1e-12) continue; // vertical faces cannot define Z as a function of XY
                     double start = 0, end = 1; double sign = Math.Sign(t.TwiceArea);
                     var vertices = new[] { t.A, t.B, t.C };
                     for (int e = 0; e < 3 && start <= end; e++)
@@ -47,7 +58,11 @@ namespace NavPro.Backend.Core
                     if (covering.Count == 0) throw new InvalidOperationException("The route crosses a gap in the selected surface; add or select the missing surface.");
                     var face = covering[0].Item3;
                     var start = new CoverPoint(a.X + dx * lo, a.Y + dy * lo, 0); var end = new CoverPoint(a.X + dx * hi, a.Y + dy * hi, 0);
-                    start.Z = face.Height(start) + offset; end.Z = face.Height(end) + offset;
+                    double startHeight = face.Height(start), endHeight = face.Height(end);
+                    foreach (var alternate in covering.Skip(1))
+                        if (Math.Abs(alternate.Item3.Height(start) - startHeight) > 1e-6 || Math.Abs(alternate.Item3.Height(end) - endHeight) > 1e-6)
+                            throw new InvalidOperationException("Multiple surface elevations overlap on the route. Select only the intended road or grading surface.");
+                    start.Z = startHeight + offset; end.Z = endHeight + offset;
                     if (result.Count > 0 && Math.Abs(result[result.Count - 1].Z - start.Z) > 1e-6) throw new InvalidOperationException("The selected surface has a discontinuity along the route.");
                     if (result.Count == 0) result.Add(start); result.Add(end);
                 }

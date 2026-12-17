@@ -10,6 +10,7 @@
     <Compile Include="../../Frontend/Dialogs/VerticalClearanceDialog.cs" Link="VerticalClearanceDialog.cs" />
     <Compile Include="../../Backend/Core/VerticalCoverGeometry.cs" Link="VerticalCoverGeometry.cs" />
     <Compile Include="../../Backend/Core/NavRouteGeometry.cs" Link="NavRouteGeometry.cs" />
+    <Compile Include="../../Backend/Core/NavRouteXml.cs" Link="NavRouteXml.cs" />
     <Compile Include="../../Backend/Services/ClashImageCapture.cs" Link="ClashImageCapture.cs" />
     <Reference Include="System.Windows.Forms" /><Reference Include="System.Drawing" /><Reference Include="System.Net.Http" /><Reference Include="System.Web.Extensions" /><Reference Include="System.Xml.Linq" />
     <Compile Include="../../Backend/Models/SmartReviewModels.cs" Link="SmartReviewModels.cs" />

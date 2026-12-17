@@ -17,11 +17,12 @@ namespace NavPro.Backend.Services
             Guard();
 #if NAVPRO_COM_GEOMETRY
             if (roots == null || roots.Count == 0) throw new InvalidOperationException("Select and load a triangulated road or grading surface first.");
+            if (points == null || points.Count < 2) throw new InvalidOperationException("Pick at least two route points before generating.");
             double scale = UnitConversion.ScaleFactor(document.Units, Units.Meters);
+            var inputs = points.Select(p => new CoverPoint(p.X * scale, p.Y * scale, p.Z * scale)).ToList();
             var faces = new List<CoverTriangle>();
             foreach (var item in roots.SelectMany(r => r.DescendantsAndSelf).Where(i => i.HasGeometry).Distinct())
-            { Guard(); faces.AddRange(VerticalClearanceService.ReadMesh(item, scale)); if (faces.Count > 250000) throw new InvalidOperationException("Surface exceeds 250,000 triangles. Select a smaller area."); }
-            var inputs = points.Select(p => new CoverPoint(p.X * scale, p.Y * scale, p.Z * scale)).ToList();
+            { Guard(); faces.AddRange(VerticalClearanceService.ReadMesh(item, scale, t => NavRouteGeometry.IntersectsRouteBounds(t, inputs))); if (faces.Count > 250000) throw new InvalidOperationException("Route-area geometry exceeds 250,000 triangles. Shorten the route or select a smaller surface."); }
             return NavRouteGeometry.Project(inputs, faces, offset * scale).Select(p => new CoverPoint(p.X / scale, p.Y / scale, p.Z / scale)).ToList();
 #else
             throw new NotSupportedException("The matching Navisworks COM geometry bridge is unavailable for this build.");
