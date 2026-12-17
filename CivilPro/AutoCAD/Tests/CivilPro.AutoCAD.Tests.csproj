@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><TargetFramework>net8.0-windows</TargetFramework><OutputType>Exe</OutputType><UseWindowsForms>true</UseWindowsForms><UseWPF>true</UseWPF><DefineConstants>AUTOCAD_HOST</DefineConstants><ImplicitUsings>disable</ImplicitUsings><Nullable>disable</Nullable></PropertyGroup>
+ <ItemGroup>
+  <Compile Include="..\..\Frontend\Commands\LabelOverlapperDialog.cs"/><Compile Include="..\..\Frontend\Ui\DialogTheme.cs"/>
+  <Compile Include="..\..\Backend\Models\LabelOverlapModels.cs"/><Compile Include="..\..\Backend\Models\LabelOverlapCatalog.cs"/><Compile Include="..\..\Backend\Models\LabelOffsetSettings.cs"/><Compile Include="..\..\Backend\Models\LabelCollisionPlanner.cs"/>
+  <EmbeddedResource Include="..\..\Frontend\Assets\LabelOverlapper.xaml"><LogicalName>CivilPro.Frontend.Assets.LabelOverlapper.xaml</LogicalName></EmbeddedResource>
+ </ItemGroup>
+</Project>

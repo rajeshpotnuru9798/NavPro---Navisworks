@@ -1,0 +1,6 @@
+<Project>
+ <PropertyGroup>
+  <Civil3DRuntime Condition="'$(Civil3DRuntime)'==''">Net8</Civil3DRuntime>
+  <BaseIntermediateOutputPath>obj\$(Civil3DRuntime)\</BaseIntermediateOutputPath>
+ </PropertyGroup>
+</Project>

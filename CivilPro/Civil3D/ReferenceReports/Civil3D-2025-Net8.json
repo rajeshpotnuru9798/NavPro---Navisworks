@@ -1,0 +1,58 @@
+{
+  "Year": "2025",
+  "RequestedRuntime": "Net8",
+  "DetectedRuntime": null,
+  "Ready": false,
+  "RuntimeMismatch": false,
+  "References": [
+    {
+      "Name": "AcMgd",
+      "Path": "C:\\Program Files\\Autodesk\\AutoCAD 2025\\AcMgd.dll",
+      "Version": "25.0.0.0",
+      "Problem": null
+    },
+    {
+      "Name": "AcDbMgd",
+      "Path": "C:\\Program Files\\Autodesk\\AutoCAD 2025\\AcDbMgd.dll",
+      "Version": "25.0.0.0",
+      "Problem": null
+    },
+    {
+      "Name": "AcCoreMgd",
+      "Path": "C:\\Program Files\\Autodesk\\AutoCAD 2025\\AcCoreMgd.dll",
+      "Version": "25.0.0.0",
+      "Problem": null
+    },
+    {
+      "Name": "AcExportLayout",
+      "Path": "C:\\Program Files\\Autodesk\\AutoCAD 2025\\AcExportLayout.dll",
+      "Version": "25.0.0.0",
+      "Problem": null
+    },
+    {
+      "Name": "AdWindows",
+      "Path": "C:\\Program Files\\Autodesk\\AutoCAD 2025\\AdWindows.dll",
+      "Version": "5.1.1.1",
+      "Problem": null
+    },
+    {
+      "Name": "AecBaseMgd",
+      "Path": "C:\\Program Files\\Autodesk\\AutoCAD 2025\\AecBaseMgd.dll",
+      "Version": null,
+      "Problem": "Missing"
+    },
+    {
+      "Name": "AeccDbMgd",
+      "Path": "C:\\Program Files\\Autodesk\\AutoCAD 2025\\C3D\\AeccDbMgd.dll",
+      "Version": null,
+      "Problem": "Missing"
+    },
+    {
+      "Name": "AeccPressurePipesMgd",
+      "Path": "C:\\Program Files\\Autodesk\\AutoCAD 2025\\C3D\\AeccPressurePipesMgd.dll",
+      "Version": null,
+      "Problem": "Missing"
+    }
+  ],
+  "Note": "Reference readiness only; no native host compatibility is certified."
+}

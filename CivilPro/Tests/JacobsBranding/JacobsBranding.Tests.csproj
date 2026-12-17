@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net48</TargetFramework><OutputType>Exe</OutputType><LangVersion>latest</LangVersion></PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" /><Reference Include="System.Drawing" />
+    <Compile Include="..\..\Frontend\Ui\DialogTheme.cs" Link="CivilProDialogTheme.cs" />
+    <Compile Include="..\..\..\NavPro\Frontend\Ui\DialogTheme.cs" Link="NavProDialogTheme.cs" />
+    <Compile Include="..\..\..\NavPro\Frontend\Dialogs\ContactInfoDialog.cs" Link="NavProContactInfoDialog.cs" />
+    <Compile Include="..\..\..\NavPro\Frontend\Controls\RoundedProgressIndicator.cs" Link="NavProRoundedProgressIndicator.cs" />
+    <EmbeddedResource Include="..\..\..\NavPro\Assets\ContactInfo32.png" LogicalName="NavPro.Assets.ContactInfo32.png" />
+  </ItemGroup>
+</Project>

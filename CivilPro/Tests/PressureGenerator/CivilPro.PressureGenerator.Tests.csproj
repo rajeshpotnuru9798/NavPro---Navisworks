@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><TargetFramework>net48</TargetFramework><OutputType>Exe</OutputType><LangVersion>latest</LangVersion></PropertyGroup>
+ <ItemGroup>
+  <Reference Include="System.Windows.Forms"/><Reference Include="System.Drawing"/><Reference Include="PresentationCore"/><Reference Include="PresentationFramework"/><Reference Include="WindowsBase"/><Reference Include="System.Xaml"/>
+  <Compile Include="../../Backend/Models/PressureGeneratorModels.cs" Link="Models.cs"/>
+  <Compile Include="../../Backend/Services/SurfacePressureRoutePlanner.cs" Link="SurfacePlanner.cs"/>
+  <Compile Include="../../Backend/Services/PressureRoutePlanner.cs" Link="Planner.cs"/>
+  <Compile Include="../../Frontend/Commands/PressurePipeGeneratorDialog.cs" Link="Dialog.cs"/>
+  <Compile Include="../../Frontend/Ui/DialogTheme.cs" Link="Theme.cs"/>
+  <EmbeddedResource Include="../../Frontend/Assets/PressurePipeGenerator.xaml" LogicalName="GeneratorIcon.xaml"/>
+ </ItemGroup>
+</Project>
+

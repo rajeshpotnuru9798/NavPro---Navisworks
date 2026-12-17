@@ -1,0 +1,52 @@
+CIVILPRO DEPLOYMENT AUDIT - 02 NOVEMBER 2026
+Plugin 2.5.3 / Setup R3 / Civil 3D 2024
+
+Reported symptom: setup completes but CivilPro ribbon is missing in Civil 3D 2024.
+This is distinct from a setup EXE failing to copy files.
+
+CONFIRMED FINDINGS AND FIXES
+1. HIGH - PackageContents.xml had no ProductCode. Autodesk's 2024 format
+   reference requires this attribute even for local deployment. Added a valid
+   product GUID, stable UpgradeCode and contact metadata. Added build-time and
+   registration checks so future packages fail closed on missing identities.
+   This is a confirmed manifest defect, not proof of the remote root cause.
+2. HIGH - No ribbon recovery command; startup subscribed once and removed its
+   handler after finding a ribbon. Added CIVILPRO_RIBBON, guarded initialization,
+   workspace/ribbon recreation recovery and startup/exception log output.
+   Repeat initialization remains idempotent and unrelated items are retained.
+3. MEDIUM - Payload SetOutPath errors were cleared before checking. Generated
+   extraction now checks the folder operation before writing each payload file.
+4. MEDIUM - Backup/restore used ambiguous error-flag handling. Use explicit
+   Unicode directory-move return values; disclose restoration failure. Preserve
+   NSIS error flags across diagnostic logging to avoid hiding operation errors.
+   Expanded tests also reproduced transient Windows access-denied failures on
+   moving a newly extracted directory. Added a bounded five-second retry for
+   access/sharing/lock errors only, preserving ACLs and reporting persistent
+   failure. The process holding the file was not identified; antivirus is a
+   possible explanation, not a confirmed cause. Capture errors with System's
+   immediate ?e option rather than a later GetLastError call.
+5. DEPLOYMENT - The shared setup is NSIS EXE, not MSI. No MSI existed to audit.
+   R3 is clearly named Setup-R3.exe. It is per-user and must run as that user.
+6. SCOPE - Only Civil 3D 2024 is supported. The 2024 DLL cannot be made 2026-
+   compatible by changing an installer flag or widening the manifest filter.
+
+PACKAGE CONTENTS
+Updated Setup EXE, corrected complete manual bundle, START-HERE-R3.txt,
+read-only diagnostic collector, previous tool workflow PDF and SHA256 list.
+The old guide is explicitly supplemented by R3's release/loading instructions.
+
+VERIFICATION
+See the included Verification-R3.txt for the checks executed on this build.
+Source package checks cover managed logic/UI doubles, not native Civil runtime.
+No loaded DLL on this computer or teammate's installation was replaced by the
+audit. No drawing was saved, no CAD process terminated, no trust settings changed.
+
+LIMITS STILL PRESENT
+- Unsigned EXE/DLL: enterprise policy may require IT-approved signed deployment.
+- Ribbon display and actual native tool behavior on the remote PC need testing.
+- Setup registration failure after copying reports a partial install rather than
+  promising rollback of the entire Windows registry lifecycle.
+- Only explicit packaged file paths are uninstalled; backups/user files remain.
+
+AUTHORITATIVE MANIFEST REFERENCE
+https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-Customization/files/GUID-BC76355D-682B-46ED-B9B7-66C95EEF2BD0.htm

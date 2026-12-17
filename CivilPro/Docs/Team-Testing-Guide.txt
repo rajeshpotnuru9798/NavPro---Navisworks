@@ -1,0 +1,95 @@
+CIVILPRO {{VERSION}} - INTERNAL TEST PACKAGE
+Prepared: {{DATE}} (Dubai)
+Publisher attribution: Rajesh Potnuru - Jacobs
+Support contact: Potnuru.Rajesh@jacobs.com
+
+WHAT TO SHARE
+Send CivilPro-{{VERSION}}-Testing.zip. It contains the full CivilPro bundle,
+installation guide, test checklist, release notes and SHA-256 checksums.
+The 2.9 testing focus is Smart Renamer and drawing-detected Pipe/Pressure Pipe Networks in Batch Parts Swapper. Read CivilPro.bundle\Docs\Smart-Renamer-and-Parts-Swapper.md for native API limits. NWC Export and previous tools remain included. Read CivilPro.bundle\Docs\Workflow-Tools-2.8.md for exact scope, entry points and the native acceptance checklist. Existing tools remain included. Visual Studio/source code are not required.
+
+REQUIREMENTS
+Autodesk Civil 3D 2024 on Windows 64-bit, with .NET Framework 4.8.
+The bundle targets AutoCAD R24.3 / Civil 3D 2024, not standalone AutoCAD,
+Navisworks or Civil 3D 2025/2026.
+
+INSTALL
+1. Save your work and close Civil 3D normally. Wait for acad.exe to exit.
+2. Extract the testing ZIP into an ordinary local folder.
+3. Open File Explorer and enter: %APPDATA%\Autodesk\ApplicationPlugins
+   Create ApplicationPlugins if it is missing.
+4. Move any existing CivilPro.bundle or legacy Mytools.bundle to a backup
+   folder OUTSIDE Autodesk's ApplicationPlugins folders. Keep one active
+   version. Ask IT about any machine-wide older copy if duplicates appear.
+5. Copy ONLY the extracted CivilPro.bundle folder into ApplicationPlugins.
+   Correct paths:
+   %APPDATA%\Autodesk\ApplicationPlugins\CivilPro.bundle\PackageContents.xml
+   %APPDATA%\Autodesk\ApplicationPlugins\CivilPro.bundle\Contents\Windows\CivilPro.dll
+   Avoid a nested CivilPro.bundle\CivilPro.bundle folder.
+6. Start Civil 3D 2024. CivilPro should load when organizational security and
+   application autoload settings permit it. Do not change those settings to
+   bypass policy. You normally do not need NETLOAD on each startup.
+7. Open a COPY of a test drawing. Read TEST CHECKLIST.txt before making changes.
+
+SECURITY / UNKNOWN PUBLISHER
+The DLL is unsigned. Publisher attribution is descriptive metadata, not a
+verified digital signature or corporate deployment approval. If loading is
+blocked, follow your IT-approved plug-in approval/signing process. Do not
+disable SECURELOAD, lower global security or automatically trust unsigned code.
+
+TROUBLESHOOTING
+Confirm Civil 3D 2024, the folder paths above, and the command-line load errors.
+If IT permits this build, NETLOAD can load the installed Contents\Windows\CivilPro.dll
+for diagnosis. Do not load a second DLL copy from Downloads or an old Mytools.dll.
+If the command is unknown, include the load error and exact host build in feedback.
+Close Civil 3D normally before replacing an already loaded .NET DLL.
+
+LABEL OVERLAPPER WORKFLOW
+Open CivilPro > Smart Tools > Label Overlapper.
+Choose category > check elements > choose placement mode > Scan / Preview >
+review Ready rows and Before/After envelopes > Apply checked moves > inspect.
+It is a modeless window: pan/zoom/select/edit in the drawing while it stays open.
+Use Pin window if desired. After drawing edits, Refresh, recheck and preview again.
+Finish other active drawing commands before tool actions. It stays bound to the
+original drawing named in its title, and closes when that drawing closes.
+Native scans and apply transactions remain synchronous, so drawing interaction
+pauses during those stages. No drawing is saved automatically.
+
+PLACEMENT
+Automatic: exact-offset checkbox OFF; set minimum gap and search radius.
+Exact: checkbox ON; enter signed X/Y displacement in drawing units, relative
+to original label position along WCS axes. Z is preserved. Example: X=5, Y=-2.
+At least one axis must be nonzero. Exact mode does not search other positions.
+Conflicting final exact batches are blocked. Inspect actual leaders/text after Apply.
+
+KNOWN LIMITATIONS / TEST STATUS
+Build, registration, detached policy tests and offscreen UI/command fixtures
+passed. Native event timing, movement, rollback, Undo and plotted appearance
+are not certified by those tests and need Civil 3D testing on drawing copies.
+The overlap check uses conservative WCS XY bounds, which may include leaders;
+it is not a text-glyph/leader-crossing solver or an overlap-free guarantee.
+Grading means feature-line segment labels. Corridor means existing corridor
+surface spot/slope labels, not code-point/link labels. Grouped labels/text/
+dimensions stay fixed. COGO, nested-block and XREF labels need separate support.
+Only checked eligible labels move. Protected/unsupported labels remain fixed.
+CTB Creator is hidden from the ribbon, but its direct command remains for
+internal checks. It is deferred, not released for production use.
+SplitPressureNetworks remains experimental. Other native tools need their own tests.
+
+UNINSTALL / ROLLBACK
+Close Civil 3D. Move CivilPro.bundle out of ApplicationPlugins and restore your
+backed-up version if necessary. Keep only one active version, then restart.
+Removing the plug-in does not undo changes previously made to a drawing.
+
+FEEDBACK
+Record version {{VERSION}}, exact Civil 3D build, drawing units, category/style,
+steps, expected vs actual outcome, screenshot and command-line errors.
+Share model files only through approved channels; no confidential DWG is required
+in initial feedback. SHA256SUMS.txt detects changed files, not publisher identity.
+
+AUTODESK BUNDLE INSTALLATION REFERENCE
+https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-Customization/files/GUID-5E50A846-C80B-4FFD-8DD3-C20B22098008.htm
+
+
+
+

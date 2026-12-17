@@ -1,0 +1,5 @@
+Use case: stylized-concept
+Asset type: professional Civil 3D ribbon toolbar bitmap icon, readable at 32x32 and 16x16.
+Primary request: engaging colorful DWG/PDF Export icon. Two overlapping folded-corner drawing sheets: a deep teal/blue CAD sheet with a few bold white drafting lines, and a vivid red PDF sheet with simple white page lines. A prominent amber-orange outward export arrow unifies the sheets.
+Style: polished modern CAD application icon, crisp broad shapes, subtle dimensional highlights, balanced silhouette. Square composition, artwork fills about 90 percent with small clean margin.
+Constraints: genuinely transparent background; no text or letters, no brands, no watermark; no micro-detail or surrounding scene. High contrast on dark gray ribbon.

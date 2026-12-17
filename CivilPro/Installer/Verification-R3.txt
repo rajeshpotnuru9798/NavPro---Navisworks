@@ -1,0 +1,28 @@
+CIVILPRO 2.5.3 / SETUP R3 VERIFICATION - 02 NOVEMBER 2026
+
+Release build against installed Civil 3D 2024 references: PASS, 0 warnings/errors.
+Focused package gate: 594 managed checks passed:
+26 Label Overlapper; 37 CTB; 46 Manhole Align; 52 Network Insights;
+26 Annotation Assist/ribbon fixtures; 407 Batch Annotation checks.
+The updated ribbon fixtures cover recovery of a removed tab and explicit
+idempotent rebuild while preserving unrelated ribbon items.
+
+Registration inspection: PASS. 34 manifest/CommandClass/CommandMethod entries,
+ExtensionApplication, icons/notices, 2.5.3 version and valid bundle GUIDs.
+NSIS R3 compiler: PASS.
+Isolated lifecycle with production host checks enabled (no host bypass): PASS.
+- Fresh parent folders, spaces and Unicode paths.
+- 32 installed payload SHA256 hashes verified.
+- Reinstall preserves the complete earlier bundle and a user-added sentinel.
+- Uninstall removes packaged files/private test registration and preserves the
+  sentinel and earlier backup. Tests touch no production bundle or drawing.
+- Final package builder compares every manual-bundle file and ZIP entry hash.
+
+NOT VERIFIED: teammate's machine, actual Autodesk automatic loading, visual
+ribbon rendering inside Civil 3D, native geometry behavior or enterprise policy.
+These remain team acceptance tasks. The corrected manifest meets the documented
+ProductCode requirement; that does not prove the remote cause or resolution.
+
+The setup is an unsigned EXE, not MSI. A digital publisher/signature was not
+added. No security settings, certificate stores or drawing files were changed.
+Only Civil 3D 2024 is included. This is not a Civil 3D 2026 release.

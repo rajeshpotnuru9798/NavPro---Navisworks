@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net48</TargetFramework><AutoCADRelease>2024</AutoCADRelease><AutoCADInstallDir Condition="'$(AutoCADInstallDir)'==''">C:\Program Files\Autodesk\AutoCAD 2024</AutoCADInstallDir></PropertyGroup>
+  <Import Project="..\CivilPro.AutoCAD.Shared.props" />
+</Project>

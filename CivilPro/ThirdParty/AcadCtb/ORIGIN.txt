@@ -1,0 +1,16 @@
+CTB serialization is a limited C# adaptation of ezdxf's MIT-licensed acadctb
+writer, pinned to release v1.4.3:
+https://github.com/mozman/ezdxf/blob/v1.4.3/src/ezdxf/addons/acadctb.py
+https://github.com/mozman/ezdxf/blob/v1.4.3/LICENSE
+
+Adapted portions: CTB header, 255 ACI entries, style records, custom lineweight
+table, default style values, zlib framing and outer Adler32 checksum.
+Not a distribution of the full ezdxf library and not Autodesk-supported code.
+No Python, SharpZipLib or downloaded runtime dependency is required.
+
+Mytools modifications: .NET Framework 4.8 DeflateStream with explicit zlib
+wrapper/trailer; input validation; invariant ASCII serialization; distinct
+explicit-zero weight index; compressed-data header checksum verified against
+installed Autodesk PID.ctb; bounded decompression and checksum verification.
+Application models/planning/UI/file-publishing code are separate Mytools code.
+AutoCAD/Civil 3D editor acceptance and actual plotting still require host tests.

@@ -1,0 +1,12 @@
+<DrawingImage xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"><DrawingImage.Drawing><DrawingGroup>
+  <GeometryDrawing Brush="Transparent" Geometry="M0,0 H32 V32 H0 Z" />
+  <GeometryDrawing Brush="#17466A" Geometry="M4,1 H22 L29,8 V30 H4 Z" />
+  <GeometryDrawing Brush="#E9F7FF" Geometry="M7,4 H20 V11 H26 V27 H7 Z" />
+  <GeometryDrawing Brush="#58B6EE" Geometry="M21,3 L28,10 H21 Z M10,7 H17 V9 H10 Z" />
+  <GeometryDrawing Brush="#EB525A" Geometry="M10,13 H15 V18 H10 Z" />
+  <GeometryDrawing Brush="#F7B930" Geometry="M17,13 H22 V18 H17 Z" />
+  <GeometryDrawing Brush="#35BCE8" Geometry="M10,20 H15 V25 H10 Z" />
+  <GeometryDrawing Brush="#23CEA3" Geometry="M17,20 H22 V25 H17 Z" />
+  <GeometryDrawing Brush="#102C46" Geometry="M0,24 H13 V32 H0 Z" />
+  <GeometryDrawing Brush="#FFFFFF" Geometry="M2,26 H11 V27 H2 Z M2,29 H11 V30 H2 Z" />
+</DrawingGroup></DrawingImage.Drawing></DrawingImage>

@@ -1,0 +1,11 @@
+Generated with the built-in image-generation tool.
+
+Use case: logo-brand
+Asset type: single Autodesk Civil 3D ribbon button icon for the Mytools Bind Xrefs command, intended to remain readable at 32x32 and 16x16 pixels.
+Primary request: create a colorful, engaging, professionally designed icon that communicates binding external CAD drawings together.
+Scene/backdrop: genuine transparent background, including transparent space outside the symbol; no background tile or checkerboard baked into the image.
+Subject: two slightly overlapping CAD drawing sheets with simple folded top corners, one vivid blue and one teal, joined by a prominent warm amber/orange interlocking chain-link symbol in the foreground. Each sheet can contain at most one simple white drafting line shape, not tiny text or detailed technical diagrams. The chain links are bold and clearly joined.
+Style/medium: crisp modern enterprise CAD UI icon, clean vector-like shapes with broad color fills and very restrained depth, professional and precise rather than cartoonish. Strong, readable silhouette, balanced composition, clean edges.
+Composition/framing: one centered square icon, symbol occupying about 90 percent of the canvas with a small even transparent safety margin. All elements fully visible. No variants or multi-icon grid.
+Color palette: saturated blue, teal and amber with light highlights and subtle dark contours; visible against both dark charcoal and light ribbon backgrounds.
+Constraints: no words, no letters, no numbers, no watermark, no logos, no mockup, no cast shadow outside the symbol, no tiny ornamental details. Actual alpha transparency is essential.

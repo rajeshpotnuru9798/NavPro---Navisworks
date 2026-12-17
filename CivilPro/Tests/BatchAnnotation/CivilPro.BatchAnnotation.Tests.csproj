@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net48</TargetFramework><OutputType>Exe</OutputType><LangVersion>latest</LangVersion></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\Backend\Models\BatchAnnotationModels.cs" Link="BatchAnnotationModels.cs" />
+    <Compile Include="..\..\Backend\Models\LabelCollisionPlanner.cs" Link="LabelCollisionPlanner.cs" />
+    <Compile Include="..\..\Frontend\Commands\BatchAnnotationDialog.cs" Link="BatchAnnotationDialog.cs" />
+    <Compile Include="..\..\Frontend\Ui\DialogTheme.cs" Link="DialogTheme.cs" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\BatchAnnotation.xaml" LogicalName="CivilPro.Frontend.Assets.BatchAnnotation.xaml" />
+    <Reference Include="System.Windows.Forms" /><Reference Include="System.Drawing" />
+    <Reference Include="PresentationCore" /><Reference Include="PresentationFramework" /><Reference Include="WindowsBase" /><Reference Include="System.Xaml" />
+  </ItemGroup>
+</Project>

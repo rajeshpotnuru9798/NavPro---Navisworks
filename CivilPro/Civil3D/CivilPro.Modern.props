@@ -1,0 +1,43 @@
+<Project>
+ <PropertyGroup>
+  <TargetFramework Condition="'$(Civil3DRuntime)'=='Net8'">net8.0-windows</TargetFramework>
+  <TargetFramework Condition="'$(Civil3DRuntime)'=='Net10'">net10.0-windows</TargetFramework>
+  <UseWindowsForms>true</UseWindowsForms><UseWPF>true</UseWPF><OutputType>Library</OutputType>
+  <EnableDefaultCompileItems>false</EnableDefaultCompileItems><GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  <RootNamespace>CivilPro</RootNamespace><AssemblyName>CivilPro</AssemblyName><LangVersion>latest</LangVersion><PlatformTarget>x64</PlatformTarget>
+  <Civil3DInstallDir Condition="'$(Civil3DInstallDir)'==''">C:\Program Files\Autodesk\AutoCAD $(Civil3DYear)</Civil3DInstallDir>
+  <Civil3DReferenceDir Condition="'$(Civil3DReferenceDir)'==''">$(Civil3DInstallDir)\C3D</Civil3DReferenceDir>
+  <AecReferenceDir Condition="'$(AecReferenceDir)'==''">$(Civil3DInstallDir)</AecReferenceDir>
+  <OutputPath>bin\$(Civil3DRuntime)\$(Configuration)\</OutputPath>
+ </PropertyGroup>
+ <ItemGroup>
+  <Reference Include="AcMgd"><HintPath>$(Civil3DInstallDir)\AcMgd.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="AcDbMgd"><HintPath>$(Civil3DInstallDir)\AcDbMgd.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="AcCoreMgd"><HintPath>$(Civil3DInstallDir)\AcCoreMgd.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="AcExportLayout"><HintPath>$(Civil3DInstallDir)\AcExportLayout.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="AdWindows"><HintPath>$(Civil3DInstallDir)\AdWindows.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="AecBaseMgd"><HintPath>$(AecReferenceDir)\AecBaseMgd.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="AeccDbMgd"><HintPath>$(Civil3DReferenceDir)\AeccDbMgd.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="AeccPressurePipesMgd"><HintPath>$(Civil3DReferenceDir)\AeccPressurePipesMgd.dll</HintPath><Private>false</Private></Reference>
+  <Compile Include="$(MSBuildThisFileDirectory)..\Frontend\**\*.cs"/>
+  <Compile Include="$(MSBuildThisFileDirectory)..\Backend\**\*.cs"/>
+  <Compile Include="$(MSBuildThisFileDirectory)..\Properties\AssemblyInfo.cs"/>
+  <Compile Include="$(MSBuildThisFileDirectory)..\ThirdParty\AcadCtb\*.cs"/>
+  <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\Frontend\Assets\*.png;$(MSBuildThisFileDirectory)..\Frontend\Assets\*.xaml"><LogicalName>CivilPro.Frontend.Assets.%(Filename)%(Extension)</LogicalName></EmbeddedResource>
+  <EmbeddedResource Include="$(MSBuildThisFileDirectory)..\ThirdParty\AcadCtb\LICENSE.txt;$(MSBuildThisFileDirectory)..\ThirdParty\AcadCtb\ORIGIN.txt"><LogicalName>CivilPro.ThirdParty.AcadCtb.%(Filename)%(Extension)</LogicalName></EmbeddedResource>
+ </ItemGroup>
+ <Target Name="ValidateCivil3DReferenceSet" BeforeTargets="ResolveAssemblyReferences">
+  <Error Condition="'$(Civil3DRuntime)'!='Net8' and '$(Civil3DRuntime)'!='Net10'" Text="Civil3DRuntime must be Net8 or Net10, matching the target host update."/>
+  <ItemGroup>
+   <_CivilProRequiredReference Include="@(Reference->'%(HintPath)')"/>
+   <_MissingCivilProReference Include="@(_CivilProRequiredReference)" Condition="!Exists('%(_CivilProRequiredReference.Identity)')"/>
+  </ItemGroup>
+  <Error Condition="'@(_MissingCivilProReference)'!=''" Text="Civil 3D $(Civil3DYear) reference set incomplete: @(_MissingCivilProReference, ', '). Supply matching Civil3DInstallDir, Civil3DReferenceDir and AecReferenceDir. Object Enabler files alone are insufficient; no compatible DLL has been built."/>
+  <GetAssemblyIdentity AssemblyFiles="$(Civil3DReferenceDir)\AeccDbMgd.dll"><Output TaskParameter="Assemblies" ItemName="_CivilProAeccIdentity"/></GetAssemblyIdentity>
+  <GetAssemblyIdentity AssemblyFiles="$(Civil3DReferenceDir)\AeccPressurePipesMgd.dll"><Output TaskParameter="Assemblies" ItemName="_CivilProPressureIdentity"/></GetAssemblyIdentity>
+  <GetAssemblyIdentity AssemblyFiles="$(Civil3DInstallDir)\AcDbMgd.dll"><Output TaskParameter="Assemblies" ItemName="_CivilProAutoCADIdentity"/></GetAssemblyIdentity>
+  <Error Condition="!$([System.String]::Copy('%(_CivilProAeccIdentity.Version)').StartsWith('$(ExpectedCivilVersion).'))" Text="AeccDbMgd must be $(ExpectedCivilVersion).x for Civil 3D $(Civil3DYear). Do not mix release references."/>
+  <Error Condition="!$([System.String]::Copy('%(_CivilProPressureIdentity.Version)').StartsWith('$(ExpectedCivilVersion).'))" Text="AeccPressurePipesMgd must match Civil 3D $(Civil3DYear)."/>
+  <Error Condition="!$([System.String]::Copy('%(_CivilProAutoCADIdentity.Version)').StartsWith('$(ExpectedAutoCADVersion).'))" Text="AcDbMgd must be $(ExpectedAutoCADVersion).x for Civil 3D $(Civil3DYear)."/>
+ </Target>
+</Project>

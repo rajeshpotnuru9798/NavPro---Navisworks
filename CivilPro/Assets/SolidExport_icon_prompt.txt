@@ -1,0 +1,11 @@
+Generated with the built-in image-generation tool.
+
+Use case: logo-brand
+Asset type: a single Autodesk Civil 3D ribbon button icon for the Mytools Solid Export command, designed to be clearly readable at 32x32 and 16x16 pixels and visually coordinated with a colorful blue/teal/amber Bind Xrefs icon.
+Primary request: create an engaging, colorful, professional icon representing a TIN terrain surface being exported as a three-dimensional solid.
+Scene/backdrop: actual alpha-transparent background outside the icon; no background tile, scene, checkerboard or white rectangle.
+Subject: one compact isometric solid terrain block with a slightly irregular sloping teal/cyan top surface subdivided into just a few broad triangular facets (about 5 or 6 triangles, with thick light drafting seams). The front and side of the block are solid royal-blue and darker blue faces that clearly convey depth and a closed volume beneath the triangulated surface. A single prominent amber/orange export arrow with a strong shaft and clear triangular head points diagonally outward toward the upper right from the block, communicating export. Keep the arrow and terrain block distinct and readable.
+Style/medium: crisp enterprise CAD toolbar illustration, clean vector-like shapes, broad saturated fills, subtle polished bevels and restrained dimensional shading. Match the professional visual family of blue/teal drawing sheets with an amber chain link. Strong silhouette and no fine decorative details.
+Composition/framing: single centered square icon, artwork filling about 90 percent of the square with a narrow, even transparent safety margin. Entire block and arrow visible, no cropping, no alternate icon variants or icon sheet.
+Color palette: vivid teal/cyan surface, royal-blue solid side faces, warm amber/orange arrow, pale highlights and subtle dark contours, legible on dark charcoal and light ribbons.
+Constraints: preserve genuine transparency. No text, letters, numbers, CAD labels, watermark, logo, mockup, photo, environment, external cast shadow or tiny mesh grid. Only the terrain solid and one export arrow.

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net48</TargetFramework><OutputType>Exe</OutputType><LangVersion>latest</LangVersion></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\Backend\Models\AlignmentGeometry.cs" Link="AlignmentGeometry.cs" />
+    <Compile Include="..\..\Backend\Models\AlignmentOption.cs" Link="AlignmentOption.cs" />
+    <Compile Include="..\..\Backend\Services\AlignmentMergePlanner.cs" Link="AlignmentMergePlanner.cs" />
+    <Compile Include="..\..\Backend\Services\AlignmentMergeService.cs" Link="AlignmentMergeService.cs" />
+  </ItemGroup>
+</Project>

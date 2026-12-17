@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net48</TargetFramework><OutputType>Library</OutputType><AssemblyName>CivilPro.PressureProbeBootstrap</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <Reference Include="AcCoreMgd"><HintPath>C:\Program Files\Autodesk\AutoCAD 2024\AcCoreMgd.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AcDbMgd"><HintPath>C:\Program Files\Autodesk\AutoCAD 2024\AcDbMgd.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

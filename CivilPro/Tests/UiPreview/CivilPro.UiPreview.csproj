@@ -1,0 +1,104 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>CivilPro.UiPreview</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\Frontend\Assets\PressurePipeGenerator.xaml" LogicalName="CivilPro.Frontend.Assets.PressurePipeGenerator.xaml" />
+    <Compile Include="..\..\Backend\Models\XrefLayerOptions.cs" Link="XrefLayerOptions.cs" />
+    <Compile Include="..\..\Frontend\Commands\LabelOverlapperDialog.cs" Link="LabelOverlapperDialog.cs" />
+    <Compile Include="..\..\Frontend\Commands\LabelOverlapperCommand.cs" Link="LabelOverlapperCommand.cs" />
+    <Compile Include="..\..\Backend\Models\LabelOverlapModels.cs" Link="LabelOverlapModels.cs" />
+    <Compile Include="..\..\Backend\Models\LabelOverlapCatalog.cs" Link="LabelOverlapCatalog.cs" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\LabelOverlapper.xaml" LogicalName="CivilPro.Frontend.Assets.LabelOverlapper.xaml" />
+    <Compile Include="..\..\Frontend\Commands\NetworkInsightDialog.cs" Link="NetworkInsightDialog.cs" />
+    <Compile Include="..\..\Backend\Models\NetworkInsightModels.cs" Link="NetworkInsightModels.cs" />
+    <Compile Include="..\..\Backend\Services\NetworkInsightEngines.cs" Link="NetworkInsightEngines.cs" />
+    <Compile Include="..\..\Backend\Services\FormattedWorkbookWriter.cs" Link="FormattedWorkbookWriter.cs" />
+    <Compile Include="..\..\Backend\Services\NetworkInsightReports.cs" Link="NetworkInsightReports.cs" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Xml.Linq" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\DesignReviewAssistant.xaml" LogicalName="CivilPro.Frontend.Assets.DesignReviewAssistant.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\SmartQuantityTakeoff.xaml" LogicalName="CivilPro.Frontend.Assets.SmartQuantityTakeoff.xaml" />
+    <Compile Include="..\..\Frontend\Commands\ManholeAlignDialog.cs" Link="ManholeAlignDialog.cs" />
+    <Compile Include="..\..\Backend\Models\ManholeAlignOptions.cs" Link="ManholeAlignOptions.cs" />
+    <Compile Include="..\..\Backend\Services\ManholeAlignPlanner.cs" Link="ManholeAlignPlanner.cs" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\AnnotationAssist.xaml" LogicalName="CivilPro.Frontend.Assets.AnnotationAssist.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\BatchAnnotation.xaml" LogicalName="CivilPro.Frontend.Assets.BatchAnnotation.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\ManholeAlign.xaml" LogicalName="CivilPro.Frontend.Assets.ManholeAlign.xaml" />
+    <Compile Include="..\..\Frontend\Commands\CtbCreatorDialog.cs" Link="CtbCreatorDialog.cs" />
+    <Compile Include="..\..\Backend\Models\CtbStandard.cs" Link="CtbStandard.cs" />
+    <Compile Include="..\..\Backend\Services\CtbStandardPlanner.cs" Link="CtbStandardPlanner.cs" />
+    <Compile Include="..\..\Backend\Services\CtbFileService.cs" Link="CtbFileService.cs" />
+    <Compile Include="..\..\ThirdParty\AcadCtb\AcadCtbCodec.cs" Link="AcadCtbCodec.cs" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\CtbCreator.xaml" LogicalName="CivilPro.Frontend.Assets.CtbCreator.xaml" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="System.Xaml" />
+    <Compile Include="..\..\Frontend\Commands\ConnectStructureDialog.cs" Link="ConnectStructureDialog.cs" />
+    <Compile Include="..\..\Backend\Models\StructureConnectionOptions.cs" Link="StructureConnectionOptions.cs" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\ConnectStructure.xaml" LogicalName="CivilPro.Frontend.Assets.ConnectStructure.xaml" />
+    <Compile Include="..\..\Frontend\Commands\SplitPressureNetworksDialog.cs" Link="SplitPressureNetworksDialog.cs" />
+    <Compile Include="..\..\Backend\Models\PressureSplitOptions.cs" Link="PressureSplitOptions.cs" />
+    <Compile Include="..\..\Backend\Services\PressureSplitPlanner.cs" Link="PressureSplitPlanner.cs" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\SplitPressureNetworks.xaml" LogicalName="CivilPro.Frontend.Assets.SplitPressureNetworks.xaml" />
+    <Compile Include="..\..\Frontend\Ui\DialogTheme.cs" Link="DialogTheme.cs" />
+    <Compile Include="..\..\Frontend\Commands\XrefSelectionDialog.cs" Link="XrefSelectionDialog.cs" />
+    <Compile Include="..\..\Frontend\Commands\BindProgressDialog.cs" Link="BindProgressDialog.cs" />
+    <Compile Include="..\..\Backend\Models\XrefCandidate.cs" Link="XrefCandidate.cs" />
+    <Compile Include="..\..\Frontend\Commands\SolidExportDialog.cs" Link="SolidExportDialog.cs" />
+    <Compile Include="..\..\Frontend\Commands\TinSurfaceOption.cs" Link="TinSurfaceOption.cs" />
+    <Compile Include="..\..\Frontend\Commands\MergePipeNetworksCommand.cs" Link="MergePipeNetworksCommand.cs" />
+    <Compile Include="..\..\Backend\Models\PipeNetworkOption.cs" Link="PipeNetworkOption.cs" />
+    <Compile Include="..\..\Frontend\Commands\MergeAlignmentsDialog.cs" Link="MergeAlignmentsDialog.cs" />
+    <Compile Include="..\..\Backend\Models\AlignmentOption.cs" Link="AlignmentOption.cs" />
+    <Compile Include="..\..\Backend\Models\AlignmentGeometry.cs" Link="AlignmentGeometry.cs" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\MergeAlignments.xaml" LogicalName="CivilPro.Frontend.Assets.MergeAlignments.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\MergePressureNetworks.xaml" LogicalName="CivilPro.Frontend.Assets.MergePressureNetworks.xaml" />
+    <Compile Include="..\..\Frontend\Commands\MergePressureNetworksDialog.cs" Link="MergePressureNetworksDialog.cs" />
+    <Compile Include="..\..\Backend\Models\PressureNetworkOption.cs" Link="PressureNetworkOption.cs" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\MergePipeNetworks.xaml" LogicalName="CivilPro.Frontend.Assets.MergePipeNetworks.xaml" />
+    <Compile Include="..\..\Frontend\Commands\DwgPdfExportDialog.cs" Link="DwgPdfExportDialog.cs" />
+    <Compile Include="..\..\Frontend\Commands\ContactInfoDialog.cs" Link="ContactInfoDialog.cs" />
+    <Compile Include="..\..\Frontend\Ui\CivilProUi.cs" Link="CivilProUi.cs" />
+    <Compile Include="..\..\Backend\Models\DrawingExportOptions.cs" Link="DrawingExportOptions.cs" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\DwgPdfExport.png" LogicalName="CivilPro.Frontend.Assets.DwgPdfExport.png" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\ContactInfo.png" LogicalName="CivilPro.Frontend.Assets.ContactInfo.png" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\ContactInfo_16.png" LogicalName="CivilPro.Frontend.Assets.ContactInfo_16.png" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\BindXref.png" LogicalName="CivilPro.Frontend.Assets.BindXref.png" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\BindXref_16.png" LogicalName="CivilPro.Frontend.Assets.BindXref_16.png" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\Solid-Export_Icon.png" LogicalName="CivilPro.Frontend.Assets.Solid-Export_Icon.png" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\Solid-Export_Icon_16.png" LogicalName="CivilPro.Frontend.Assets.Solid-Export_Icon_16.png" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\DwgPdfExport_16.png" LogicalName="CivilPro.Frontend.Assets.DwgPdfExport_16.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\Frontend\Assets\XrefPathManager.xaml" LogicalName="CivilPro.Frontend.Assets.XrefPathManager.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\DrawingIssuePackageManager.xaml" LogicalName="CivilPro.Frontend.Assets.DrawingIssuePackageManager.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\TrenchQuantityCalculator.xaml" LogicalName="CivilPro.Frontend.Assets.TrenchQuantityCalculator.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\CrossingAnnotationAssistant.xaml" LogicalName="CivilPro.Frontend.Assets.CrossingAnnotationAssistant.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\PressureFittingAuditor.xaml" LogicalName="CivilPro.Frontend.Assets.PressureFittingAuditor.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\UtilityClearanceChecker.xaml" LogicalName="CivilPro.Frontend.Assets.UtilityClearanceChecker.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\PipeCoverManager.xaml" LogicalName="CivilPro.Frontend.Assets.PipeCoverManager.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\SurfaceBasedPressureRouting.xaml" LogicalName="CivilPro.Frontend.Assets.SurfaceBasedPressureRouting.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\BatchProfileBuilder.xaml" LogicalName="CivilPro.Frontend.Assets.BatchProfileBuilder.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\PlanProfileSheetAssistant.xaml" LogicalName="CivilPro.Frontend.Assets.PlanProfileSheetAssistant.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\EarthworkZoneQuantities.xaml" LogicalName="CivilPro.Frontend.Assets.EarthworkZoneQuantities.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\SurfaceChangeComparator.xaml" LogicalName="CivilPro.Frontend.Assets.SurfaceChangeComparator.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\SurfaceQualityChecker.xaml" LogicalName="CivilPro.Frontend.Assets.SurfaceQualityChecker.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\SmartNetworkRenamer.xaml" LogicalName="CivilPro.Frontend.Assets.SmartNetworkRenamer.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\PipeLoweringDesigner.xaml" LogicalName="CivilPro.Frontend.Assets.PipeLoweringDesigner.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\NetworkImportFromExcel.xaml" LogicalName="CivilPro.Frontend.Assets.NetworkImportFromExcel.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\BatchPartsSwapper.xaml" LogicalName="CivilPro.Frontend.Assets.BatchPartsSwapper.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\BatchPipeSlopeEditor.xaml" LogicalName="CivilPro.Frontend.Assets.BatchPipeSlopeEditor.xaml" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\DisconnectedNetworkFinder.xaml" LogicalName="CivilPro.Frontend.Assets.DisconnectedNetworkFinder.xaml" />
+  </ItemGroup>
+<ItemGroup><EmbeddedResource Include="..\..\Frontend\Assets\NwcExport.xaml" LogicalName="CivilPro.Frontend.Assets.NwcExport.xaml" /></ItemGroup></Project>
+
+
+
+

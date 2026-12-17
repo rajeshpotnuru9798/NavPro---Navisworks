@@ -1,0 +1,19 @@
+<DrawingImage xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+  <DrawingImage.Drawing><DrawingGroup>
+    <GeometryDrawing Brush="Transparent" Geometry="M0,0 H32 V32 H0 Z" />
+    <!-- Analytic vector road/alignment paths: sharp at both 32 and 16 pixels. -->
+    <GeometryDrawing Geometry="M4,5 C13,5 9,16 19,16 H25 M4,27 C13,27 9,16 19,16">
+      <GeometryDrawing.Pen><Pen Brush="#133D60" Thickness="7" StartLineCap="Round" EndLineCap="Round" LineJoin="Round" /></GeometryDrawing.Pen>
+    </GeometryDrawing>
+    <GeometryDrawing Geometry="M4,5 C13,5 9,16 19,16 H25">
+      <GeometryDrawing.Pen><Pen Brush="#32B9EF" Thickness="4" StartLineCap="Round" EndLineCap="Round" /></GeometryDrawing.Pen>
+    </GeometryDrawing>
+    <GeometryDrawing Geometry="M4,27 C13,27 9,16 19,16">
+      <GeometryDrawing.Pen><Pen Brush="#21D5A6" Thickness="4" StartLineCap="Round" EndLineCap="Round" /></GeometryDrawing.Pen>
+    </GeometryDrawing>
+    <GeometryDrawing Geometry="M4,5 C13,5 9,16 19,16 H25 M4,27 C13,27 9,16 19,16">
+      <GeometryDrawing.Pen><Pen Brush="#F1FCFF" Thickness="1"><Pen.DashStyle><DashStyle Dashes="2 2" /></Pen.DashStyle></Pen></GeometryDrawing.Pen>
+    </GeometryDrawing>
+    <GeometryDrawing Brush="#FFC23D" Geometry="M23,9 L32,16 L23,23 V19 H19 V13 H23 Z" />
+  </DrawingGroup></DrawingImage.Drawing>
+</DrawingImage>

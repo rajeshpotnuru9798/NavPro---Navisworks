@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net48</TargetFramework><LangVersion>latest</LangVersion></PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.IO.Compression"/><Reference Include="System.Xml.Linq"/>
+    <Compile Include="..\..\Backend\Models\NetworkInsightModels.cs" Link="NetworkInsightModels.cs"/>
+    <Compile Include="..\..\Backend\Services\NetworkInsightEngines.cs" Link="NetworkInsightEngines.cs"/>
+    <Compile Include="..\..\Backend\Services\FormattedWorkbookWriter.cs" Link="FormattedWorkbookWriter.cs"/>
+    <Compile Include="..\..\Backend\Services\NetworkInsightReports.cs" Link="NetworkInsightReports.cs"/>
+  </ItemGroup>
+</Project>

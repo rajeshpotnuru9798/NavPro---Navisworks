@@ -1,0 +1,62 @@
+CIVILPRO 2.5.3 - SETUP R3 - CIVIL 3D 2024 TEAM TESTING
+Use this package instead of the earlier 2.5.2/R2 packages.
+
+WHAT THIS REVISION FIXES
+- Adds the required Autodesk ProductCode to PackageContents.xml.
+- Adds CIVILPRO_RIBBON to rebuild CivilPro's ribbon without reinstalling.
+- Recovers the tab if the ribbon control/tab is recreated or removed.
+- Logs add-in initialization and ribbon exceptions for troubleshooting.
+- Stops immediately on extraction folder errors and reports failed rollback.
+
+INSTALL
+1. Extract this entire ZIP into a local folder.
+2. Save drawings and close ALL AutoCAD/Civil 3D sessions, including 2026.
+3. Run CivilPro-Civil3D2024-2.5.3-Setup-R3.exe as your normal Windows user.
+   Do not run as another administrator account. Installation is per-user.
+4. Start CIVIL 3D 2024 and open a drawing copy. Look for the CivilPro tab.
+5. If the tab is missing, enter RIBBON, then CIVILPRO_RIBBON.
+   These commands show/rebuild the ribbon; they do not edit the drawing.
+6. Run CIVILPRO_CONTACTINFO and verify the version/path using diagnostics.
+
+IF CIVILPRO_RIBBON IS AN UNKNOWN COMMAND
+The DLL has not loaded; reinstalling ribbon elements cannot help until it loads.
+With IT approval, use NETLOAD once on the installed file below in Civil 3D 2024
+and capture the FULL command-line error. Do not NETLOAD another older copy.
+%APPDATA%\Autodesk\ApplicationPlugins\CivilPro.bundle\Contents\Windows\CivilPro.dll
+After successful NETLOAD, enter CIVILPRO_RIBBON.
+
+MANUAL INSTALL FALLBACK
+Close CAD. Open %APPDATA%\Autodesk\ApplicationPlugins with Win+R.
+Create that folder if absent. Move any existing CivilPro.bundle to a backup
+OUTSIDE every Autodesk scanned ApplicationPlugins folder first.
+Copy the supplied Manual Install\CivilPro.bundle directly into ApplicationPlugins.
+Expected files:
+%APPDATA%\Autodesk\ApplicationPlugins\CivilPro.bundle\PackageContents.xml
+%APPDATA%\Autodesk\ApplicationPlugins\CivilPro.bundle\Contents\Windows\CivilPro.dll
+Avoid an extra CivilPro.bundle\CivilPro.bundle folder level.
+Ask CAD support to handle old Mytools.bundle or all-users duplicate versions.
+Manual copying does not register a new Windows Apps uninstall entry.
+
+LOGS TO SEND IF STILL MISSING
+%TEMP%\CivilPro-Civil3D2024-Setup.log
+%LOCALAPPDATA%\CivilPro\Logs\CivilPro-loading.log
+If there is no loading log after launch, the entry point may not have executed;
+check NETLOAD output and Autodesk loading policy with CAD support.
+Collect-Diagnostics.cmd generates CivilPro-Diagnostics.txt if your company's
+PowerShell policy permits scripts. Review it before sharing. If scripts are
+blocked, send the logs and full command-line text instead; do not change policy.
+
+SCOPE AND SECURITY
+Civil 3D 2024 only. A computer may have both 2024 and 2026, but this package
+will NOT load in 2026. Do not widen the manifest to force that version.
+This is an unsigned Windows EXE installer, NOT an MSI. It must not be launched
+with msiexec or renamed to .msi. Your IT policy may require signed deployment.
+No SECURELOAD/trust/antivirus/execution policy changes or automatic unblocking.
+Publisher attribution is Rajesh Potnuru - Jacobs, not a verified signature.
+
+READ THE GUIDE
+The included 2.5.2 PDF remains the tool workflow reference. This R3 file and
+Audit-R3.txt supersede its installer filename, release number, command count
+and prior ribbon-loading limitations. Plugin version is now 2.5.3.0.
+Native integration on the teammate's computer is not yet verified.
+Support: Potnuru.Rajesh@jacobs.com

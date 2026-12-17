@@ -1,0 +1,38 @@
+CIVILPRO {{VERSION}} - TEAM TEST CHECKLIST
+Tester / date:
+Civil 3D exact build:
+Drawing copy / units / label style:
+
+[ ] Install path/version correct; only one CivilPro/Mytools copy active.
+[ ] Ribbon: Network Tools dropdown (6 items), Smart Tools dropdown (5 items), Model Export (Solid + Queue).
+[ ] Dropdown header opens its list; icons, item order and command dispatch are correct.
+[ ] CTB Creator hidden; required icons visible.
+[ ] Label Overlapper opens directly and shows the original drawing name.
+[ ] Category dropdown and labeled-element counts match the drawing.
+[ ] No elements auto-checked; Preview disabled until elements are checked.
+[ ] Checked-element and label count updates immediately.
+[ ] Empty category gives useful guidance.
+[ ] Pipe-only category moves no structure or unchecked pipe labels.
+[ ] Structure-only category moves no pipe or unchecked structure labels.
+[ ] Pressure pipes / appurtenances / fittings / supported surface labels tested.
+[ ] Automatic preview respects drawing-unit gap and search radius.
+[ ] Exact X=5, Y=-2 gives intended relative WCS displacement; Z unchanged.
+[ ] X-only / Y-only offsets work; zero/zero is rejected.
+[ ] Exact offsets do not silently substitute another location.
+[ ] Before/After envelopes, coordinates and offset columns agree with movement.
+[ ] All moves unchecked => Apply disabled; blocked rows cannot be selected.
+[ ] Pinned / locked / reference / unsupported labels stay fixed.
+[ ] Pan/zoom/select in drawing while window remains open; pin/unpin works.
+[ ] Finish active drawing command before Refresh/Preview/Apply.
+[ ] Drawing edit/erase/Undo invalidates old catalog and preview.
+[ ] Refresh works immediately after an edit; recheck elements and preview again.
+[ ] Switching drawings cannot apply to the wrong drawing.
+[ ] Reopening command reuses window; Close/reopen works without duplicate windows.
+[ ] Closing bound drawing closes window; no leftover handlers/errors observed.
+[ ] Apply changes remain unsaved until user saves; Cancel makes no committed moves.
+[ ] Native Undo restores label placements; source geometry/styles stay unchanged.
+[ ] Inspect leaders, text and Plot Preview at project scale; note remaining conflicts.
+[ ] Progress/elapsed/approximate ETA and final status are useful on a larger copy.
+
+Result per item: PASS / FAIL / NOT TESTED, with notes/screenshots.
+Native correctness is NOT established by compilation or the detached automated checks.

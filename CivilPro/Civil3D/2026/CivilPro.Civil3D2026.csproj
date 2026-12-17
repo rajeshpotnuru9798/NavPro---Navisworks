@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><Civil3DYear>2026</Civil3DYear><ExpectedAutoCADVersion>25.1</ExpectedAutoCADVersion><ExpectedCivilVersion>13.8</ExpectedCivilVersion></PropertyGroup>
+ <Import Project="..\CivilPro.Modern.props" />
+</Project>

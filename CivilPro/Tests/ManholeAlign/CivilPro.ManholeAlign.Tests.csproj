@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net48</TargetFramework><OutputType>Exe</OutputType><LangVersion>latest</LangVersion></PropertyGroup><ItemGroup>
+ <Compile Include="..\..\Backend\Models\ManholeAlignOptions.cs" Link="ManholeAlignOptions.cs" />
+ <Compile Include="..\..\Backend\Services\ManholeAlignPlanner.cs" Link="ManholeAlignPlanner.cs" />
+ <Compile Include="..\..\Backend\Services\ManholeAlignService.cs" Link="ManholeAlignService.cs" />
+</ItemGroup></Project>

@@ -1,0 +1,5 @@
+Use case: stylized-concept
+Asset type: professional Autodesk Civil 3D ribbon bitmap icon for a Contact Info button, readable at 32x32 and 16x16.
+Primary request: engaging colorful contact-information icon. A polished blue and teal contact card with a simple white person silhouette, paired with a prominent amber-orange envelope. Use broad clean shapes, rounded card corners, subtle dimensional highlights, balanced silhouette and strong contrast against both dark gray and light ribbon backgrounds.
+Composition: one centered compact icon, square canvas, artwork fills about 90 percent, small transparent margin.
+Constraints: genuinely transparent background; no words, no letters, no tiny text, no corporate logos or watermarks; no surrounding scene; no micro-detail. Professional modern CAD toolbar style.

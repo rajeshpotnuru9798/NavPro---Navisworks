@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net48</TargetFramework><OutputType>Exe</OutputType><LangVersion>latest</LangVersion></PropertyGroup>
+  <ItemGroup><Compile Include="..\..\Backend\Models\LabelMoveScope.cs" Link="LabelMoveScope.cs" /><Compile Include="..\..\Backend\Models\LabelOverlapCatalog.cs" Link="LabelOverlapCatalog.cs" /><Compile Include="..\..\Backend\Models\LabelOffsetSettings.cs" Link="LabelOffsetSettings.cs" /><Compile Include="..\..\Backend\Models\LabelCollisionPlanner.cs" Link="LabelCollisionPlanner.cs" /></ItemGroup>
+</Project>

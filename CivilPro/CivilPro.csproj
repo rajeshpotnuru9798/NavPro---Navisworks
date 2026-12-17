@@ -1,0 +1,94 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Library</OutputType>
+    <RootNamespace>CivilPro</RootNamespace>
+    <AssemblyName>CivilPro</AssemblyName>
+    <Platforms>AnyCPU</Platforms>
+    <LangVersion>latest</LangVersion>
+    <Prefer32Bit>false</Prefer32Bit>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Civil3DInstallDir Condition="'$(Civil3DInstallDir)'==''">C:\Program Files\Autodesk\AutoCAD 2024</Civil3DInstallDir>
+    <AssemblySearchPaths>{HintPathFromItem};{TargetFrameworkDirectory};{RawFileName}</AssemblySearchPaths>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Frontend\Assets\LengthCalculator.xaml" />
+    <Reference Include="AcMgd"><HintPath>$(Civil3DInstallDir)\AcMgd.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="AcDbMgd"><HintPath>$(Civil3DInstallDir)\AcDbMgd.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="AcCoreMgd"><HintPath>$(Civil3DInstallDir)\AcCoreMgd.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="AcExportLayout"><HintPath>$(Civil3DInstallDir)\AcExportLayout.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="AeccDbMgd"><HintPath>$(Civil3DInstallDir)\C3D\AeccDbMgd.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="AeccPressurePipesMgd"><HintPath>$(Civil3DInstallDir)\C3D\AeccPressurePipesMgd.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="AecBaseMgd"><HintPath>$(Civil3DInstallDir)\AecBaseMgd.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="AdWindows"><HintPath>$(Civil3DInstallDir)\AdWindows.dll</HintPath><Private>False</Private></Reference>
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Frontend\Assets\BindXref.png" />
+    <EmbeddedResource Include="Frontend\Assets\BindXref_16.png" />
+    <EmbeddedResource Include="Frontend\Assets\Solid-Export_Icon.png" />
+    <EmbeddedResource Include="Frontend\Assets\Solid-Export_Icon_16.png" />
+    <EmbeddedResource Include="Frontend\Assets\DwgPdfExport.png" />
+    <EmbeddedResource Include="Frontend\Assets\DwgPdfExport_16.png" />
+    <EmbeddedResource Include="Frontend\Assets\ContactInfo.png" />
+    <EmbeddedResource Include="Frontend\Assets\ContactInfo_16.png" />
+    <Compile Remove="Tests\**\*.cs" />
+    <Compile Remove="AutoCAD\**\*.cs" />
+    <Compile Remove="Civil3D\**\*.cs" />
+    <Compile Remove="Shared for Testing\**\*.cs" />
+    <Compile Remove="Installer\**\*.cs" />
+    <Compile Remove="Tools\PressureMergeProbe\**\*.cs" />
+    <Compile Remove="Tools\PressureSplitProbe\**\*.cs" />
+    <EmbeddedResource Include="Frontend\Assets\MergePipeNetworks.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\MergePressureNetworks.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\MergeAlignments.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\SplitPressureNetworks.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\ConnectStructure.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\CtbCreator.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\ManholeAlign.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\AnnotationAssist.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\BatchAnnotation.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\LabelOverlapper.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\DesignReviewAssistant.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\SmartQuantityTakeoff.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\ReviztoClashLocator.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\PressurePipeGenerator.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\XrefPathManager.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\DrawingIssuePackageManager.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\TrenchQuantityCalculator.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\CrossingAnnotationAssistant.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\PressureFittingAuditor.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\UtilityClearanceChecker.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\PipeCoverManager.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\SurfaceBasedPressureRouting.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\BatchProfileBuilder.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\PlanProfileSheetAssistant.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\EarthworkZoneQuantities.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\SurfaceChangeComparator.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\SurfaceQualityChecker.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\SmartNetworkRenamer.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\PipeLoweringDesigner.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\NetworkImportFromExcel.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\BatchPartsSwapper.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\BatchPipeSlopeEditor.xaml" />
+    <EmbeddedResource Include="Frontend\Assets\DisconnectedNetworkFinder.xaml" />
+    <EmbeddedResource Include="ThirdParty\AcadCtb\LICENSE.txt" />
+    <EmbeddedResource Include="ThirdParty\AcadCtb\ORIGIN.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Frontend\Assets\NwcExport.xaml" />
+  </ItemGroup>
+</Project>
+
+
+

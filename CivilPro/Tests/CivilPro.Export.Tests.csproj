@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>CivilPro.Export.Tests</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Workflows\**\*.cs" />
+    <Compile Remove="PressureGenerator\**\*.cs" />
+    <Compile Remove="Revizto\**\*.cs" />
+    <Compile Remove="XrefLayers\**\*.cs" />
+    <Compile Remove="UiPreview\**\*.cs" />
+    <Compile Remove="JacobsBranding\**\*.cs" />
+    <Compile Remove="NetworkMerge\**\*.cs" />
+    <Compile Remove="AlignmentMerge\**\*.cs" />
+    <Compile Remove="ConnectStructure\**\*.cs" />
+    <Compile Remove="CtbCreator\**\*.cs" />
+    <Compile Remove="ManholeAlign\**\*.cs" />
+    <Compile Remove="NetworkInsights\**\*.cs" />
+    <Compile Remove="BatchAnnotation\**\*.cs" />
+    <Compile Remove="LabelOverlapper\**\*.cs" />
+    <Compile Remove="AnnotationAssist\**\*.cs" />
+    <Compile Include="..\Backend\Models\DrawingExportOptions.cs" Link="DrawingExportOptions.cs" />
+    <Compile Include="..\Backend\Services\ExportPathPolicy.cs" Link="ExportPathPolicy.cs" />
+    <Compile Include="..\Backend\Services\PdfDsdOptionsEditor.cs" Link="PdfDsdOptionsEditor.cs" />
+  </ItemGroup>
+<ItemGroup><Compile Remove="NwcExport\**\*.cs" /></ItemGroup></Project>
+
+
+

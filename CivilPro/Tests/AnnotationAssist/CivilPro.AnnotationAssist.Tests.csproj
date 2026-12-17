@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net48</TargetFramework><OutputType>Exe</OutputType><LangVersion>latest</LangVersion></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\Backend\Models\AnnotationModels.cs" Link="AnnotationModels.cs" />
+    <Compile Include="..\..\Frontend\Commands\AnnotationAssistDialog.cs" Link="AnnotationAssistDialog.cs" />
+    <Compile Include="..\..\Frontend\Ui\DialogTheme.cs" Link="DialogTheme.cs" />
+    <Compile Include="..\..\Frontend\Ui\CivilProUi.cs" Link="CivilProUi.cs" />
+    <EmbeddedResource Include="..\..\Frontend\Assets\*.*"><LogicalName>CivilPro.Frontend.Assets.%(Filename)%(Extension)</LogicalName></EmbeddedResource>
+    <Reference Include="System.Windows.Forms" /><Reference Include="System.Drawing" /><Reference Include="System.Xml.Linq" />
+    <Reference Include="PresentationCore" /><Reference Include="PresentationFramework" /><Reference Include="WindowsBase" /><Reference Include="System.Xaml" />
+  </ItemGroup>
+</Project>
+

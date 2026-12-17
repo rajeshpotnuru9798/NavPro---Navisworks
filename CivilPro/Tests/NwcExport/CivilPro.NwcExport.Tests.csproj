@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net48</TargetFramework><OutputType>Exe</OutputType><LangVersion>latest</LangVersion><AssemblyName>CivilPro.NwcExport.Tests</AssemblyName></PropertyGroup><ItemGroup>
+<Reference Include="System.Windows.Forms"/><Reference Include="System.Drawing"/><Reference Include="PresentationCore"/><Reference Include="PresentationFramework"/><Reference Include="WindowsBase"/><Reference Include="System.Xaml"/>
+<Compile Include="../../Backend/NwcExport/NwcModels.cs" Link="NwcModels.cs"/><Compile Include="../../Frontend/NwcExport/NwcExportDialog.cs" Link="NwcExportDialog.cs"/><Compile Include="../../Frontend/Ui/DialogTheme.cs" Link="DialogTheme.cs"/>
+<EmbeddedResource Include="../../Frontend/Assets/NwcExport.xaml" LogicalName="CivilPro.Frontend.Assets.NwcExport.xaml"/>
+<Compile Include="../../Frontend/NwcExport/NwcExportProgressDialog.cs" Link="NwcExportProgressDialog.cs"/></ItemGroup></Project>
+

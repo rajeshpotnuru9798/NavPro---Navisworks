@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net8.0-windows</TargetFramework><UseWindowsForms>true</UseWindowsForms><UseWPF>true</UseWPF><AutoCADRelease>2025</AutoCADRelease><AutoCADInstallDir Condition="'$(AutoCADInstallDir)'==''">C:\Program Files\Autodesk\AutoCAD 2025</AutoCADInstallDir></PropertyGroup>
+  <Import Project="..\CivilPro.AutoCAD.Shared.props" />
+</Project>

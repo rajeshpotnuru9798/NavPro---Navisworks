@@ -1,0 +1,71 @@
+CIVILPRO 2.5.2 - TEAM TESTING PACKAGE - INSTALLER REVISION 2
+For AUTODESK CIVIL 3D 2024 ONLY
+Publisher attribution: Rajesh Potnuru - Jacobs
+Support: Potnuru.Rajesh@jacobs.com
+
+IMPORTANT FOR COMPUTERS WITH BOTH 2024 AND 2026
+Install once for the intended Windows user, then launch CIVIL 3D 2024.
+This DLL does NOT support Civil 3D 2026. No 2026 binary is included.
+Do not copy it into a 2026 folder or widen PackageContents.xml to force loading.
+The 2026 port needs complete API references and its own compiled/verified build.
+
+METHOD A - SETUP WIZARD
+1. Extract the ENTIRE ZIP into a local folder first.
+2. Save drawings and close ALL AutoCAD/Civil 3D sessions, including 2026.
+3. Run CivilPro-Civil3D2024-2.5.2-Setup-R2.exe as the intended normal user.
+   No administrator elevation is required. Do not use another user's account.
+4. Finish setup, then start Civil 3D 2024 and open a test drawing copy.
+5. Look for the CivilPro tab. Try CIVILPRO_CONTACTINFO in the command line.
+
+If setup fails, retain its exact error and this file:
+%TEMP%\CivilPro-Civil3D2024-Setup.log
+Logs append across runs. Note which attempt you are reporting.
+Setup R2 improves diagnostics and framework-registry handling; the remote
+computer's exact cause has not yet been reproduced or confirmed.
+
+METHOD B - MANUAL BUNDLE INSTALLATION IF SETUP IS BLOCKED
+Use this method only with your organization's approval.
+1. Close all CAD sessions. Press Win+R and open:
+   %APPDATA%\Autodesk\ApplicationPlugins
+   Create Autodesk\ApplicationPlugins below %APPDATA% if it does not exist.
+2. If CivilPro.bundle already exists, MOVE it to a backup folder OUTSIDE
+   ApplicationPlugins, for example Documents\CivilPro Backups\Previous Release.
+   Ask CAD support to handle any legacy Mytools.bundle or all-users duplicates.
+   Do not leave renamed .bundle backups in any Autodesk scanned plug-in folder.
+3. Copy the supplied Manual Install\CivilPro.bundle folder directly into
+   ApplicationPlugins. Do not copy the parent 'Manual Install' folder.
+4. Confirm this EXACT file structure:
+   %APPDATA%\Autodesk\ApplicationPlugins\CivilPro.bundle\PackageContents.xml
+   %APPDATA%\Autodesk\ApplicationPlugins\CivilPro.bundle\Contents\Windows\CivilPro.dll
+   Avoid CivilPro.bundle\CivilPro.bundle or another extra folder level.
+5. Start Civil 3D 2024. Approve loading only under your organization's policy.
+   Manual copying does not create a Windows Apps uninstall entry; it also does
+   not repair an existing setup entry. To remove a manually copied bundle,
+   close CAD and move that exact bundle outside ApplicationPlugins.
+
+SECURITY AND LOADING
+This EXE and DLL are unsigned. CompanyName/Publisher metadata does not provide
+a verified digital signature. Windows or company controls may block execution.
+Neither install method bypasses those controls. Do not disable SECURELOAD,
+execution policy, antivirus, or install a trust certificate to force loading.
+If Windows marks downloaded files as blocked, obtain IT approval before using
+Properties > Unblock on the received ZIP and re-extracting it. The package does
+not automatically remove download-zone markings.
+
+NO RIBBON AFTER INSTALLATION
+- Confirm the launched product is Civil 3D 2024, not standard AutoCAD or 2026.
+- Confirm the installed files and Windows user path shown above.
+- Ask CAD support to review APPAUTOLOAD/trust policy and duplicate bundles.
+- For an approved one-time diagnosis, NETLOAD the installed CivilPro.dll in
+  Civil 3D 2024 and record the FULL command-line error. Do not load multiple
+  copies from different folders. Do not use NETLOAD to force this DLL into 2026.
+- Double-click Collect-Diagnostics.cmd if your PowerShell policy permits it.
+  It only inspects registrations/files and writes CivilPro-Diagnostics.txt.
+  Review paths and any confidential details before sending the report.
+  If scripts are blocked, send the setup log and screenshot instead.
+
+TEAM TESTING
+Read CivilPro-2.5.2-Team-Testing-User-Guide.pdf for all workflows and limits.
+This START-HERE file supersedes its original installer filename for R2.
+Test on copies. No in-Civil-3D runtime success is asserted by build checks.
+R2 changes deployment only; the plugin remains CivilPro 2.5.2.0.

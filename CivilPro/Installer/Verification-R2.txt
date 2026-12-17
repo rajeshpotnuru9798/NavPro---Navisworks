@@ -1,0 +1,41 @@
+CivilPro 2.5.2 - installer revision R2 - 02 November 2026
+
+Scope: Civil 3D 2024, per-user installation. Plugin DLL remains 2.5.2.0.
+No 2026 DLL, Autodesk reference DLLs or uncompiled source port is installed.
+
+Investigation
+- A local isolated test reproduced failure at staged-directory commit.
+- Replaced that commit instruction with explicit Unicode MoveFileW, checking
+  its return value and recording a Windows error number on failure.
+- This resolves the reproduced local failure. It does NOT establish that the
+  teammate's unreported setup error had the same cause.
+- Setup now appends stage/prerequisite/failure information to a TEMP log.
+- Framework registration can be read from either registry view.
+
+Verification performed
+- R2 NSIS compilation succeeded.
+- Fresh isolated install with a previously absent target parent, spaces and
+  Unicode in the target/control paths: all 32 payload SHA256 hashes matched.
+- Same-version reinstall preserved the entire prior bundle and user sentinel.
+- Uninstall removed packaged files/test registration, retaining user data and
+  the prior backup. Lifecycle fixtures use only private test paths/registry.
+- Running CAD was rejected with exit code 2 before bundle target writes in a
+  separate guard-enabled test. No CAD processes were closed by testing.
+- Diagnostic script executed read-only checks and generated a local report.
+- Manual bundle bytes match the compiled release payload. Team archive entries
+  are independently compared with their source files during packaging.
+
+Not verified
+- Native Civil 3D runtime, interactive wizard rendering, the other computer,
+  enterprise execution policies, or downgrade blocking against a real newer DLL.
+- 2026 compatibility. Complete 2026 API references/build/host testing remain
+  outstanding. Do not change version filters to force the 2024 DLL to load.
+
+The EXE and DLL are unsigned. No certificates, security-policy changes,
+automatic unblocking, drawing saves or host termination are performed.
+
+References
+Windows directory move behavior:
+https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefilew
+Autodesk host/release manifest filtering:
+https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-Customization/files/GUID-1591CA01-EF87-48CD-952B-772FE26037F1.htm

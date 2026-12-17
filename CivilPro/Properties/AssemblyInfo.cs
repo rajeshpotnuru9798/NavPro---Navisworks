@@ -1,0 +1,40 @@
+using System.Reflection;
+using System.Runtime.InteropServices;
+[assembly: AssemblyTitle("CivilPro")]
+[assembly: AssemblyProduct("CivilPro")]
+[assembly: AssemblyCompany("Rajesh Potnuru - Jacobs")]
+[assembly: AssemblyMetadata("Publisher", "Rajesh Potnuru - Jacobs")]
+[assembly: AssemblyDescription("Civil 3D XREF, solid, DWG/PDF export preflight, CTB and infrastructure tools")]
+[assembly: AssemblyVersion("2.9.0.0")]
+[assembly: AssemblyFileVersion("2.9.0.0")]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.PressurePipeGeneratorCommand))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.ReviztoClashLocatorCommand))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Ui.CivilProUi))]
+[assembly: ComVisible(false)]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.LegacyCommandAliases))]
+[assembly: Autodesk.AutoCAD.Runtime.ExtensionApplication(typeof(CivilPro.Ui.CivilProUi))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.BindXrefCommand))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.SolidExportCommand))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.DwgPdfExportCommand))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.ContactInfoCommand))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.MergePipeNetworksCommand))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.MergePressureNetworksCommand))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.MergeAlignmentsCommand))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.SplitPressureNetworksCommand))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.ConnectStructureCommand))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.CtbCreatorCommand))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.ManholeAlignCommand))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.DesignReviewAssistantCommand))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.DesignImpactCommand))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.SmartQuantityTakeoffCommand))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.AnnotationAssistCommand))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.BatchAnnotationCommand))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.LabelOverlapperCommand))]
+
+
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.AdditionalWorkflowCommands))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.NwcExportCommand))]
+[assembly: Autodesk.AutoCAD.Runtime.CommandClass(typeof(CivilPro.Commands.LengthCalculatorCommand))]
+
+
+
